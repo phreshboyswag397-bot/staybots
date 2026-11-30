@@ -7,7 +7,7 @@ import * as status from './functions/api/status.js';
 import * as bot from './functions/api/bot.js';
 import * as config from './functions/api/config.js';
 import * as me from './functions/api/me.js';
-import * as guild from './functions/api/guild/[id].js';
+import * as guild from './functions/api/guild-data.js';
 import * as guildEvents from './functions/api/guild/[id]/events.js';
 import * as avatar from './functions/avatar.js';
 import * as invite from './functions/invite.js';
