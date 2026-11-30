@@ -120,7 +120,7 @@ function renderFeed(){
       ${evIcon(e.type)}
       <div class="tx">${md(e.text)}<div class="ty">${esc(e.type)}</div></div>
       <div class="tm">${ago(e.t)}</div></div>`).join('')
-    : '<div class="empty">No matching activity yet. Live events will appear here as they happen.</div>';
+    : '<div class="empty">No matching activity yet. New events show up here within a couple of minutes.</div>';
 }
 
 function shell(g, live){
@@ -131,39 +131,32 @@ function shell(g, live){
       <span class="live-dot ${live?'':'off'}" id="livedot"><span class="d"></span>${live?'live':'offline'}</span>
     </div>
     <div class="stats">
-      <div class="stat"><div class="l">Members</div><div class="v">${fmt(g.members)}</div></div>
+      <div class="stat"><div class="l">Members</div><div class="v" id="s-members">${fmt(g.members)}</div></div>
       <div class="stat"><div class="l">In voice</div><div class="v live" id="s-voice">${fmt(g.voiceActive)}</div></div>
-      <div class="stat"><div class="l">Channels</div><div class="v">${fmt(g.channels)}</div></div>
-      <div class="stat"><div class="l">Roles</div><div class="v">${fmt(g.roles)}</div></div>
-      <div class="stat"><div class="l">Boosts</div><div class="v">${fmt(g.boosts)}</div></div>
+      <div class="stat"><div class="l">Channels</div><div class="v" id="s-channels">${fmt(g.channels)}</div></div>
+      <div class="stat"><div class="l">Roles</div><div class="v" id="s-roles">${fmt(g.roles)}</div></div>
+      <div class="stat"><div class="l">Boosts</div><div class="v" id="s-boosts">${fmt(g.boosts)}</div></div>
     </div>
     <div class="feed-wrap">
-      <div class="feed-h"><h2>Live activity</h2><span class="hint">streaming in real time</span></div>
+      <div class="feed-h"><h2>Live activity</h2><span class="hint">updates every 2 minutes</span></div>
       <div class="filters">${TYPES.map(([v,l])=>`<span class="fchip ${v==='all'?'on':''}" data-f="${v}">${l}</span>`).join('')}</div>
       <div class="feed" id="feed"><div class="empty">Waiting for activity…</div></div>
     </div>`;
 }
 
-function startStream(){
-  if(es) es.close();
-  es=new EventSource('/api/guild/'+GID+'/events');
-  es.onmessage=ev=>{
-    try{const e=JSON.parse(ev.data);
-      events.unshift(e); if(events.length>120) events.pop();
-      if(e.type&&e.type.startsWith('voice')){ /* nudge voice counter */
-        const vc=document.getElementById('s-voice');
-        if(vc){let n=parseInt(vc.textContent.replace(/,/g,''))||0;
-          if(e.type==='voice_join')n++; if(e.type==='voice_leave')n=Math.max(0,n-1);
-          vc.textContent=fmt(n);}}
-      renderFeed();
-    }catch{}
-  };
-  es.onerror=()=>{const d=document.getElementById('livedot');
-    if(d){d.classList.add('off');d.innerHTML='<span class="d"></span>reconnecting';}};
-  es.onopen=()=>{const d=document.getElementById('livedot');
-    if(d){d.classList.remove('off');d.innerHTML='<span class="d"></span>live';}};
+let lastUpdate=0;
+function setLive(stale){ const d=document.getElementById('livedot'); if(!d) return;
+  d.classList.toggle('off',!!stale); d.innerHTML='<span class="d"></span>'+(stale?'bot offline':'live'); }
+async function refresh(){
+  try{
+    const r=await fetch('/api/guild/'+GID,{cache:'no-store'}); if(!r.ok) return;
+    const d=await r.json(); if(d.updatedAt===lastUpdate) return; lastUpdate=d.updatedAt;
+    events=d.recent||[]; const g=d.guild;
+    const set=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=fmt(v);};
+    set('s-members',g.members); set('s-voice',g.voiceActive); set('s-channels',g.channels); set('s-roles',g.roles); set('s-boosts',g.boosts);
+    setLive(d.stale); renderFeed();
+  }catch{}
 }
-
 (async()=>{
   if(!GID){location.href='/dashboard';return;}
   try{
@@ -172,15 +165,15 @@ function startStream(){
       '<div class="errcard">You don’t manage this server, or you’re not signed in. <a href="/dashboard" style="color:var(--peri)">Back to dashboard</a></div>';return;}
     if(!r.ok){const j=await r.json().catch(()=>({}));
       document.getElementById('body').innerHTML=
-        `<div class="errcard">${esc(j.error||'Couldn’t load this server.')} The bot bridge may be offline — make sure the bot is running with the stats endpoint.</div>`;return;}
+        `<div class="errcard">${esc(j.error||'Couldn’t load this server.')} If the bot was just restarted, give it a couple of minutes to send its first update.</div>`;return;}
     const d=await r.json();
-    events=(d.recent||[]);
-    document.getElementById('body').innerHTML=shell(d.guild, true);
+    events=(d.recent||[]); lastUpdate=d.updatedAt;
+    document.getElementById('body').innerHTML=shell(d.guild, !d.stale);
     renderFeed();
     document.querySelectorAll('.fchip').forEach(c=>c.onclick=()=>{
       document.querySelectorAll('.fchip').forEach(x=>x.classList.remove('on'));
       c.classList.add('on');filter=c.dataset.f;renderFeed();});
-    startStream();
+    setInterval(refresh,30000);   // pick up the bot's next update
     setInterval(renderFeed,15000); // refresh relative timestamps
   }catch(e){
     document.getElementById('body').innerHTML='<div class="errcard">Couldn’t reach the server. Try again.</div>';
