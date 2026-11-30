@@ -1,13 +1,11 @@
 // Cloudflare Worker entry: routes dynamic paths to the handlers in functions/,
 // everything else is served from public/ by the static-assets binding.
 import * as stats from './functions/api/stats.js';
-import * as push from './functions/api/push.js';
 import * as servers from './functions/api/servers.js';
 import * as status from './functions/api/status.js';
 import * as bot from './functions/api/bot.js';
 import * as config from './functions/api/config.js';
 import * as me from './functions/api/me.js';
-import * as guild from './functions/api/guild-data.js';
 import * as guildEvents from './functions/api/guild/[id]/events.js';
 import * as avatar from './functions/avatar.js';
 import * as invite from './functions/invite.js';
@@ -18,6 +16,55 @@ import * as authDiscord from './functions/auth/discord.js';
 import * as authCallback from './functions/auth/callback.js';
 import * as authLogout from './functions/auth/logout.js';
 import * as dashboardId from './functions/dashboard/[id].js';
+import { json, userManages } from './functions/_lib.js';
+
+// ── dashboard data lives here (one file, easy to update) ──
+// The bot sends its live stats + per-server dashboard data here (see bot-stats-push.js).
+// Everything is stored in ONE KV write per push to stay inside Cloudflare's free limits.
+const num = v => Math.max(0, Math.floor(+v || 0));
+const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+const TYPES = new Set(['ban','unban','join','leave','mute','unmute','boost','voice_join','voice_leave','voice_move','msg_delete','channel_add','channel_del','role_add','role_del']);
+async function pushPost({ request, env }) {
+  if (!env.STATS_SECRET || request.headers.get('x-stats-secret') !== env.STATS_SECRET) return json({ error: 'unauthorized' }, { status: 401 });
+  if (!env.STATS_KV) return json({ error: 'STATS_KV binding missing' }, { status: 500 });
+  let s; try { s = await request.json(); } catch { return json({ error: 'bad json' }, { status: 400 }); }
+  const guilds = {};
+  for (const g of (Array.isArray(s.guilds) ? s.guilds : []).slice(0, 200)) {
+    const id = str(g.id, 25); if (!/^\d{15,25}$/.test(id)) continue;
+    const icon = typeof g.icon === 'string' && g.icon.startsWith('https://cdn.discordapp.com/icons/') ? str(g.icon, 200) : null;
+    guilds[id] = {
+      id, name: str(g.name, 100), icon, members: num(g.members), channels: num(g.channels), roles: num(g.roles),
+      voiceActive: num(g.voiceActive), boosts: num(g.boosts),
+      recent: (Array.isArray(g.recent) ? g.recent : []).slice(0, 25)
+        .filter(e => e && TYPES.has(e.type)).map(e => ({ t: num(e.t), type: e.type, text: str(e.text, 200) })),
+    };
+  }
+  const clean = {
+    operational: !!s.operational, avgLatency: num(s.avgLatency),
+    totalGuilds: num(s.totalGuilds), totalUsers: num(s.totalUsers), uptime: num(s.uptime), commands: num(s.commands) || null,
+    shards: (Array.isArray(s.shards) ? s.shards : []).slice(0, 64).map(x => ({
+      id: num(x.id), status: x.status === 'operational' ? 'operational' : 'degraded',
+      latency: num(x.latency), servers: num(x.servers), users: num(x.users) })),
+    guilds, checkedAt: Date.now(), receivedAt: Date.now(),
+  };
+  await env.STATS_KV.put('stats', JSON.stringify(clean));
+  return json({ ok: true });
+}
+
+// One server's snapshot + recent activity, from the data the bot pushes every 2 minutes.
+async function guildGet({ request, env, params }) {
+  if (!(await userManages(request, env, params.id))) return json({ error: 'forbidden' }, { status: 403 });
+  if (!env.STATS_KV) return json({ error: 'Stats storage is not set up yet.' }, { status: 503 });
+  const s = await env.STATS_KV.get('stats', 'json');
+  if (!s || !s.guilds) return json({ error: 'The bot has not sent any server data yet.' }, { status: 503 });
+  const g = s.guilds[params.id];
+  if (!g) return json({ error: 'stay is not in this server yet.' }, { status: 404 });
+  const { recent, ...guild } = g;
+  return json({ guild, recent: recent || [], updatedAt: s.receivedAt, stale: Date.now() - (s.receivedAt || 0) > 6 * 60000 });
+}
+
+const push = { onRequestPost: pushPost };
+const guild = { onRequestGet: guildGet };
 
 const ROUTES = [
   [/^\/api\/stats\/?$/, stats],
