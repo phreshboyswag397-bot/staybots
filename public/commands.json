@@ -3,7 +3,6 @@
   "title": "Moderation Commands",
   "cmds": [
    "ban @user [reason]",
-   "ban recent — view the most recent bans",
    "kick @user [reason]",
    "mute @user <time> [reason] (alias: timeout)",
    "mute list — view everyone who is timed out right now",
@@ -78,7 +77,6 @@
    "deafen",
    "delmessage",
    "delmsg",
-   "even",
    "historyview",
    "members",
    "messageid — get the ID of a message (alias: msgid)",
@@ -225,7 +223,6 @@
    "— Roleplay Actions —",
    "hug / kiss / cuddle / pat @user",
    "slap / bonk / bite / lick @user",
-   "poke / wink / kill / highfive / fuck @user",
    "blush / pout / smug / wave / dance / cry / smile / happy (solo)",
    "— Party Games —",
    "wyr — would you rather",

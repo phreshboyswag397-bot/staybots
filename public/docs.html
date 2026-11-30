@@ -15,11 +15,11 @@
   .side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
   .side-search{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
     border-radius:11px;padding:0 12px;margin-bottom:22px}
-  .side-search input{flex:1;background:none;border:none;outline:none;color:var(--txt);
+  .side-search input{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--txt);
     font-size:13.5px;padding:10px 0;font-family:var(--font-body)}
   .side-search svg{color:var(--txt-faint);flex:0 0 15px}
   .side-search .kbd{font-family:var(--font-mono);font-size:10px;color:var(--txt-faint);
-    border:1px solid var(--line);border-radius:5px;padding:2px 5px}
+    border:1px solid var(--line);border-radius:5px;padding:2px 5px;white-space:nowrap;flex:0 0 auto}
   .side-group{margin-bottom:20px}
   .side-group .gh{font-size:12px;font-weight:600;color:var(--txt-faint);letter-spacing:.02em;
     margin:0 0 8px 10px;text-transform:none}

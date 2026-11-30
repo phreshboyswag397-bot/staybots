@@ -1,20 +1,10 @@
 // shared chrome: nav + footer injected so every page stays in sync
-const LOGO = `<img src="/avatar" alt="stay" width="30" height="30">`;
-const LOGO_SM = `<img src="/avatar" alt="stay" width="24" height="24">`;
+const LOGO = `<img src="/avatar" alt="" width="32" height="32">`;
+const LOGO_SM = `<img src="/avatar" alt="" width="24" height="24">`;
 const INVITE = '/invite';
 const SUPPORT = '/support';
-const NAV = [['Commands','/commands'],['Embeds','/embeds'],['Status','/status'],['Docs','/docs'],['Changelogs','/changelogs'],['Dashboard','/dashboard']];
-
-// small inline icons shown beside each nav label
-const NAV_ICONS = {
-  Commands:'<path d="m4 7 5 5-5 5M12 17h8"/>',
-  Embeds:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/>',
-  Status:'<path d="M3 12h4l3 8 4-16 3 8h4"/>',
-  Docs:'<path d="M4 4h7v16H6a2 2 0 0 1-2-2zM20 4h-7v16h5a2 2 0 0 0 2-2z"/>',
-  Changelogs:'<path d="M3 6h13M3 12h13M3 18h9M19 8v6M19 17v.01"/>',
-  Dashboard:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
-};
-function navIcon(t){return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${NAV_ICONS[t]||''}</svg>`;}
+const NAV = [['Home','/'],['Commands','/commands'],['Docs','/docs'],['Embeds','/embeds'],['Status','/status'],['Changelogs','/changelogs'],['Dashboard','/dashboard']];
+const DISCORD_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.02.06.03.09.02 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/></svg>';
 
 // typewriter: types text into el, optional caret while typing, then stops.
 // respects reduced-motion (instant). Returns a promise that resolves when done.
@@ -36,7 +26,6 @@ function typewriter(el, text, opts){
     },start);
   });
 }
-// type a heading made of multiple coloured spans in sequence
 async function typeSequence(parts, opts){
   for(const p of parts){ await typewriter(p.el, p.text, {speed:opts&&opts.speed, delay:p.delay||0}); }
 }
@@ -45,21 +34,54 @@ function mountChrome(active){
   mountFluid();
   mountLoader();
   mountDream();
-  const links = NAV.map(([t,h])=>{
-    const on = t.toLowerCase()===active;
-    return `<a href="${h}"${on?' class="active"':''}>${navIcon(t)}${t}</a>`;
-  }).join('');
+  const here = location.pathname.replace(/\/$/,'') || '/';
+  const isOn = h => h==='/' ? here==='/' : (here===h || here.startsWith(h+'/'));
+  const links = NAV.map(([t,h])=>`<a href="${h}" class="nl${isOn(h)?' on':''}"${isOn(h)?' aria-current="page"':''}>${t}</a>`).join('');
   document.body.insertAdjacentHTML('afterbegin',`
-    <header class="nav"><div class="nav-bar">
-      <a class="brand" href="/"><span class="logo">${LOGO}</span><span class="word">stay</span></a>
-      <nav class="nav-pill" id="navlinks">${links}</nav>
-      <a href="${SUPPORT}" class="nav-support">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.02.06.03.09.02 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/></svg>
-        support</a>
-      <button class="nav-toggle" id="navtoggle" aria-label="Menu">☰</button>
-    </div></header>`);
-  const tgl=document.getElementById('navtoggle');
-  if(tgl) tgl.onclick=()=>document.getElementById('navlinks').classList.toggle('open');
+    <header class="nav" id="nav">
+      <div class="nav-bar">
+        <a class="brand" href="/" aria-label="stay home"><span class="logo">${LOGO}</span><span class="word">stay</span></a>
+        <nav class="nav-links" id="navlinks" aria-label="Main">
+          <span class="nav-ind" aria-hidden="true"></span>${links}
+        </nav>
+        <div class="nav-actions">
+          <a href="${SUPPORT}" class="nav-ghost">Support</a>
+          <a href="${INVITE}" class="nav-cta">${DISCORD_SVG}<span>Add to Discord</span></a>
+          <button class="nav-burger" id="navburger" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button>
+        </div>
+      </div>
+      <div class="nav-progress" aria-hidden="true"><i id="navprog"></i></div>
+    </header>
+    <div class="nav-sheet" id="navsheet" aria-hidden="true">
+      <div class="sheet-links">${NAV.map(([t,h],i)=>`<a href="${h}" style="--i:${i}"${isOn(h)?' class="on"':''}>${t}<span>→</span></a>`).join('')}</div>
+      <div class="sheet-foot"><a href="${SUPPORT}" class="nav-ghost">Support server</a><a href="${INVITE}" class="nav-cta">${DISCORD_SVG}<span>Add to Discord</span></a></div>
+    </div>`);
+
+  // sliding pill that follows the hovered link and rests on the current page
+  const nav=document.getElementById('navlinks'), ind=nav.querySelector('.nav-ind');
+  const moveTo=a=>{ if(!a){ ind.style.opacity='0'; return; }
+    ind.style.opacity='1'; ind.style.width=a.offsetWidth+'px'; ind.style.transform=`translateX(${a.offsetLeft}px)`; };
+  const current=()=>nav.querySelector('.nl.on');
+  requestAnimationFrame(()=>{ ind.style.transition='none'; moveTo(current()); requestAnimationFrame(()=>ind.style.transition=''); });
+  nav.querySelectorAll('.nl').forEach(a=>{ a.addEventListener('mouseenter',()=>{ nav.classList.add('hovering'); moveTo(a); }); });
+  nav.addEventListener('mouseleave',()=>{ nav.classList.remove('hovering'); moveTo(current()); });
+  addEventListener('resize',()=>moveTo(current()));
+  document.fonts && document.fonts.ready.then(()=>moveTo(current()));
+
+  // shrink + glass on scroll, plus a thin reading-progress line
+  const navEl=document.getElementById('nav'), prog=document.getElementById('navprog');
+  const onScroll=()=>{
+    navEl.classList.toggle('scrolled', scrollY>12);
+    const max=document.documentElement.scrollHeight-innerHeight;
+    prog.style.transform=`scaleX(${max>0?Math.min(1,scrollY/max):0})`;
+  };
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  // mobile sheet
+  const burger=document.getElementById('navburger'), sheet=document.getElementById('navsheet');
+  const setOpen=o=>{ document.body.classList.toggle('sheet-open',o); burger.setAttribute('aria-expanded',o); sheet.setAttribute('aria-hidden',!o); };
+  burger.onclick=()=>setOpen(!document.body.classList.contains('sheet-open'));
+  addEventListener('keydown',e=>{ if(e.key==='Escape') setOpen(false); });
 
   document.body.insertAdjacentHTML('beforeend',`
     <footer class="ft"><div class="wrap ft-inner">
@@ -98,66 +120,59 @@ function countUp(el, target, opts){
   if(delay) setTimeout(run, delay); else run();
 }
 
-// full-screen logo loader — flashes, rises, shrinks away on load,
-// and reappears when navigating to another page on the site.
+// ── page transitions ─────────────────────────────────────────
+// Leaving: a plum curtain grows out of the spot you clicked, the sleepy
+// avatar pops in with drifting z's, then the next page loads.
+// Arriving: the curtain is already there and shrinks away into the centre.
+// First visit of a session gets a slightly longer intro with the wordmark.
 function mountLoader(){
   if(document.getElementById('loader')) return;
-  const css=`
-    #loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
-      background:radial-gradient(circle at 50% 45%,#2a0c20 0%,#0e030a 72%);
-      transition:opacity .5s ease;}
-    #loader.hide{opacity:0;pointer-events:none}
-    #loader .ldr-wrap{position:relative;display:grid;place-items:center}
-    #loader .halo{position:absolute;width:240px;height:240px;border-radius:50%;
-      background:radial-gradient(circle,rgba(255,140,198,.45),rgba(255,140,198,0) 65%);
-      filter:blur(6px);animation:ldr-halo 1.8s ease-in-out infinite}
-    #loader .ring{position:absolute;width:140px;height:140px;border-radius:50%;
-      border:2px solid transparent;border-top-color:rgba(255,160,205,.95);
-      border-right-color:rgba(255,160,205,.3);animation:ldr-spin 1.1s linear infinite}
-    #loader img{width:104px;height:104px;position:relative;border-radius:50%;
-      filter:drop-shadow(0 0 14px rgba(255,140,198,.7)) drop-shadow(0 0 34px rgba(255,95,168,.45));
-      animation:ldr-pulse 1.4s ease-in-out infinite}
-    #loader.out .ldr-wrap{animation:ldr-out .62s cubic-bezier(.55,0,.25,1) forwards}
-    @keyframes ldr-pulse{0%,100%{opacity:.82;transform:scale(1)}
-      50%{opacity:1;transform:scale(1.05);filter:drop-shadow(0 0 22px rgba(255,140,198,.9)) drop-shadow(0 0 48px rgba(255,95,168,.6))}}
-    #loader .lz{position:absolute;left:62px;top:-30px;font-family:'Fredoka',sans-serif;font-weight:700;color:#ffd1e8;
-      text-shadow:0 0 10px rgba(255,140,198,.8);opacity:0;animation:ldr-z 2.1s ease-out infinite}
-    #loader .lz:nth-child(5){animation-delay:.7s;font-size:20px}#loader .lz:nth-child(6){animation-delay:1.4s;font-size:26px}
-    @keyframes ldr-z{0%{opacity:0;transform:translate(0,10px) rotate(-8deg)}30%{opacity:1}100%{opacity:0;transform:translate(28px,-34px) rotate(10deg)}}
-    @keyframes ldr-halo{0%,100%{opacity:.5;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
-    @keyframes ldr-spin{to{transform:rotate(360deg)}}
-    @keyframes ldr-out{0%{opacity:1;transform:translateY(0) scale(1)}
-      40%{opacity:1;transform:translateY(-18px) scale(1.1)}
-      100%{opacity:0;transform:translateY(-46px) scale(.08)}}
-    @media(prefers-reduced-motion:reduce){
-      #loader img,#loader .halo,#loader .ring{animation:none}
-      #loader.out .ldr-wrap{animation:none}}`;
-  document.head.insertAdjacentHTML('beforeend',`<style>${css}</style>`);
-  document.body.insertAdjacentHTML('afterbegin',
-    `<div id="loader"><div class="ldr-wrap"><div class="halo"></div><div class="ring"></div><img src="/avatar?size=512" alt=""><span class="lz">z</span><span class="lz">z</span><span class="lz">z</span></div></div>`);
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let came=null; try{ came=sessionStorage.getItem('stay-nav'); sessionStorage.removeItem('stay-nav'); }catch{}
+  let seen=false; try{ seen=!!sessionStorage.getItem('stay-seen'); sessionStorage.setItem('stay-seen','1'); }catch{}
+  const intro = !came && !seen;
+  const cx = came ? came.split(',')[0] : '50%', cy = came ? came.split(',')[1] : '50%';
+  document.body.insertAdjacentHTML('afterbegin',`
+    <div id="loader" class="${intro?'intro':''}" style="--cx:${cx};--cy:${cy}" aria-hidden="true">
+      <div class="ld-stars"></div>
+      <div class="ld-core">
+        <svg class="ld-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/></svg>
+        <img src="/avatar?size=256" alt="">
+        <span class="ld-z z1">z</span><span class="ld-z z2">z</span><span class="ld-z z3">Z</span>
+      </div>
+      <div class="ld-word">${'stay'.split('').map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</div>
+      <div class="ld-bar"><i></i></div>
+    </div>`);
   const el=document.getElementById('loader');
+  // a handful of twinkles
+  el.querySelector('.ld-stars').innerHTML=Array.from({length:18},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${-Math.random()*3}s"></i>`).join('');
 
-  function dismiss(){
-    el.classList.add('out');
-    setTimeout(()=>el.classList.add('hide'),600);
-    setTimeout(()=>{ if(el.classList.contains('hide')) el.style.display='none'; },1120);
-  }
-  const shownAt=performance.now();
-  function ready(){ const wait=Math.max(0,520-(performance.now()-shownAt)); setTimeout(dismiss,wait); }
-  if(document.readyState==='complete') ready();
-  else window.addEventListener('load',ready);
+  const hide=()=>{ el.classList.add('out'); setTimeout(()=>{ el.classList.add('gone'); },820); };
+  const shownAt=performance.now(), minShow = reduce ? 0 : (intro ? 1150 : 260);
+  const ready=()=>setTimeout(hide, Math.max(0, minShow-(performance.now()-shownAt)));
+  if(document.readyState==='complete') ready(); else addEventListener('load',ready);
+  setTimeout(hide, 4000); // never block the page
 
+  // leaving the page through an on-site link
   document.addEventListener('click',e=>{
-    const a=e.target.closest && e.target.closest('a');
-    if(!a) return;
-    const href=a.getAttribute('href')||'';
-    if(a.target==='_blank'||a.hasAttribute('download')) return;
-    if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0) return;
-    if(href.startsWith('http')||href.startsWith('//')||href.startsWith('#')||href.startsWith('mailto')) return;
-    if(href==='') return;
-    el.style.display='grid';el.classList.remove('out','hide');
+    const a=e.target.closest('a[href]');
+    if(!a || e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target==='_blank' || a.hasAttribute('download')) return;
+    const url=new URL(a.href, location.href);
+    if(url.origin!==location.origin) return;
+    if(/^\/(invite|support|auth\/)/.test(url.pathname)) return;           // these jump to Discord
+    if(url.pathname===location.pathname && url.search===location.search) return; // same page / #anchor
+    e.preventDefault();
+    const x=(e.clientX/innerWidth*100).toFixed(1)+'%', y=(e.clientY/innerHeight*100).toFixed(1)+'%';
+    try{ sessionStorage.setItem('stay-nav', x+','+y); }catch{}
+    document.body.classList.remove('sheet-open');
+    if(reduce){ location.href=url.href; return; }
+    el.style.setProperty('--cx',x); el.style.setProperty('--cy',y);
+    el.classList.remove('intro','out','gone'); el.classList.add('leaving');
+    void el.offsetWidth; el.classList.add('cover');
+    setTimeout(()=>{ location.href=url.href; }, 430);
   });
-  window.addEventListener('pageshow',ev=>{ if(ev.persisted){ el.classList.add('out','hide');el.style.display='none'; }});
+  // back/forward cache: never come back to a covered page
+  addEventListener('pageshow',ev=>{ if(ev.persisted){ el.classList.remove('leaving','cover'); el.classList.add('out','gone'); }});
 }
 
 // site-wide background — smooth flowing grayscale fluid: soft black shapes
@@ -320,7 +335,7 @@ new MutationObserver(()=>{ clearTimeout(window.__wt); window.__wt=setTimeout(wir
 // tiny star/heart burst when clicking buttons & links
 document.addEventListener('pointerdown',e=>{
   if(REDUCE) return;
-  if(!e.target.closest('.btn,.nav-support,.nav-pill a,.deck-btn,.feat-card .more')) return;
+  if(!e.target.closest('.btn,.nav-cta,.nl,.dc-btn,.feat-card .more')) return;
   for(let i=0;i<7;i++){
     const s=document.createElement('div'); s.className='spark';
     s.innerHTML=[SVG_STAR,SVG_HEART,SVG_SPARK][i%3];
