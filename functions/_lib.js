@@ -1,0 +1,153 @@
+// Shared helpers for the Cloudflare Pages Functions.
+// Files starting with "_" are not turned into routes.
+//
+// Environment variables (Cloudflare → Pages project → Settings → Variables and Secrets):
+//   DISCORD_TOKEN   (secret) bot token: stats, server list, name + avatar
+//   CLIENT_ID       OAuth client id (optional, read from the token if blank)
+//   CLIENT_SECRET   (secret) OAuth client secret: dashboard login
+//   BASE_URL        https://staybot.one
+//   SESSION_SECRET  (secret) long random string that signs login cookies
+//   SUPPORT_URL     support server invite
+//   INVITE_PERMS    permissions for the add-bot link (default 8)
+//   BOT_STATS_URL   optional PUBLIC url of the bot bridge, e.g. https://stats.staybot.one/stats
+//   STATS_SECRET    (secret) shared secret for the bot bridge
+
+export const API = 'https://discord.com/api/v10';
+
+export const json = (data, init = {}) =>
+  new Response(JSON.stringify(data), {
+    ...init,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...(init.headers || {}) },
+  });
+
+export const redirect = (url, headers = {}) =>
+  new Response(null, { status: 302, headers: { Location: url, ...headers } });
+
+// ── Discord REST (bot) ────────────────────────────────────
+export async function discord(env, route) {
+  const t0 = Date.now();
+  const res = await fetch(API + route, {
+    headers: { Authorization: 'Bot ' + env.DISCORD_TOKEN, 'User-Agent': 'DiscordBot (https://staybot.one, 1.0) stay-site' },
+  });
+  const latency = Date.now() - t0;
+  if (!res.ok) throw new Error('Discord API ' + res.status + ' on ' + route);
+  return { data: await res.json(), latency };
+}
+
+// Small edge cache so every visitor doesn't hit Discord (keeps us far from rate limits).
+async function cached(key, ttlSec, producer) {
+  const cache = caches.default;
+  const req = new Request('https://cache.stay.internal/' + key);
+  const hit = await cache.match(req);
+  if (hit) return hit.json();
+  const value = await producer();
+  await cache.put(req, new Response(JSON.stringify(value), {
+    headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + ttlSec },
+  }));
+  return value;
+}
+
+export function getBot(env) {
+  if (!env.DISCORD_TOKEN) return Promise.resolve({ id: env.CLIENT_ID || null, name: 'stay', avatar: null });
+  return cached('bot-v1', 600, async () => {
+    try {
+      const { data: u } = await discord(env, '/users/@me');
+      const ext = u.avatar && u.avatar.startsWith('a_') ? 'gif' : 'png';
+      return {
+        id: u.id, name: u.global_name || u.username,
+        avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${ext}` : null,
+      };
+    } catch { return { id: env.CLIENT_ID || null, name: 'stay', avatar: null }; }
+  });
+}
+
+export async function clientId(env) {
+  return env.CLIENT_ID || (await getBot(env)).id;
+}
+
+export function getServers(env) {
+  if (!env.DISCORD_TOKEN) return Promise.resolve(null);
+  return cached('servers-v1', 60, async () => {
+    const guilds = [];
+    let after = null, latency = 0;
+    for (let page = 0; page < 25; page++) {
+      const r = await discord(env, '/users/@me/guilds?with_counts=true&limit=200' + (after ? '&after=' + after : ''));
+      latency = r.latency;
+      guilds.push(...r.data);
+      if (r.data.length < 200) break;
+      after = r.data[r.data.length - 1].id;
+    }
+    let shards = null;
+    try { shards = (await discord(env, '/gateway/bot')).data.shards; } catch {}
+    return {
+      totalGuilds: guilds.length,
+      totalUsers: guilds.reduce((n, g) => n + (g.approximate_member_count || 0), 0),
+      latency, shards,
+      ids: guilds.map(g => g.id),
+      servers: guilds
+        .filter(g => (g.approximate_member_count || 0) >= 50)
+        .sort((a, b) => b.approximate_member_count - a.approximate_member_count)
+        .map(g => ({
+          name: g.name, members: g.approximate_member_count,
+          icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.${g.icon.startsWith('a_') ? 'gif' : 'png'}?size=128` : null,
+        })),
+    };
+  });
+}
+
+// ── bot bridge (optional, must be reachable from the internet) ──
+export async function botStats(env) {
+  if (!env.BOT_STATS_URL) throw Object.assign(new Error('BOT_STATS_URL not set'), { diag: { stage: 'config' } });
+  const headers = env.STATS_SECRET ? { 'x-stats-secret': env.STATS_SECRET } : {};
+  let res;
+  try { res = await fetch(env.BOT_STATS_URL, { headers, signal: AbortSignal.timeout(6000) }); }
+  catch (e) { throw Object.assign(new Error('fetch failed: ' + e.message), { diag: { url: env.BOT_STATS_URL, stage: 'fetch' } }); }
+  if (!res.ok) throw Object.assign(new Error('bot stats HTTP ' + res.status), { diag: { url: env.BOT_STATS_URL, status: res.status } });
+  return res.json();
+}
+export const bridgeBase = env => (env.BOT_STATS_URL || '').replace(/\/stats\/?$/, '');
+export const bridgeHeaders = env => (env.STATS_SECRET ? { 'x-stats-secret': env.STATS_SECRET } : {});
+
+// ── signed-cookie sessions (Web Crypto HMAC) ───────────────
+const enc = new TextEncoder();
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64uStr = s => b64u(enc.encode(s));
+const fromB64u = s => {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+};
+async function hmac(env, data) {
+  if (!env.SESSION_SECRET) throw new Error('SESSION_SECRET is not set');
+  const key = await crypto.subtle.importKey('raw', enc.encode(env.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64u(await crypto.subtle.sign('HMAC', key, enc.encode(data)));
+}
+export async function sign(env, obj) {
+  const data = b64uStr(JSON.stringify(obj));
+  return data + '.' + (await hmac(env, data));
+}
+export async function getSession(request, env) {
+  const raw = (request.headers.get('Cookie') || '').split(';').map(s => s.trim()).find(s => s.startsWith('stay_sess='));
+  if (!raw) return null;
+  const [data, mac] = decodeURIComponent(raw.slice('stay_sess='.length)).split('.');
+  if (!data || !mac) return null;
+  try {
+    if ((await hmac(env, data)) !== mac) return null;
+    const obj = JSON.parse(fromB64u(data));
+    if (obj.exp && Date.now() > obj.exp) return null;
+    return obj;
+  } catch { return null; }
+}
+export async function sessionCookie(env, obj) {
+  const secure = (env.BASE_URL || '').startsWith('https') ? '; Secure' : '';
+  return 'stay_sess=' + encodeURIComponent(await sign(env, obj)) + '; HttpOnly; Path=/; SameSite=Lax; Max-Age=604800' + secure;
+}
+
+export function redirectUri(request, env) {
+  if (env.BASE_URL) return env.BASE_URL.replace(/\/$/, '') + '/auth/callback';
+  return new URL('/auth/callback', request.url).toString();
+}
+
+export async function userManages(request, env, guildId) {
+  const s = await getSession(request, env);
+  return !!(s && s.user && (s.guilds || []).some(g => g.id === guildId));
+}

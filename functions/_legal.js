@@ -1,0 +1,10 @@
+export function legal(title, body) {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — stay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/favicon.png?v=4"><link rel="stylesheet" href="/styles.css"></head><body><script src="/shared.js"></script>
+    <main class="wrap" style="max-width:760px"><div class="page-head"><h1>${title}</h1></div>
+    <div style="color:var(--txt-dim);font-size:16px;line-height:1.7">${body}</div></main>
+    <script>mountChrome('')</script></body></html>`;
+}
+export const html = s => new Response(s, { headers: { 'content-type': 'text/html; charset=utf-8' } });
