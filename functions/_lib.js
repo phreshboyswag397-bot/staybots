@@ -35,9 +35,15 @@ export async function discord(env, route) {
 }
 
 // Small edge cache so every visitor doesn't hit Discord (keeps us far from rate limits).
-async function cached(key, ttlSec, producer) {
+// Cache keys include a fingerprint of the bot token, so switching DISCORD_TOKEN
+// to another bot takes effect immediately instead of serving the old bot's data.
+async function tokenTag(env) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(env.DISCORD_TOKEN || ''));
+  return [...new Uint8Array(d)].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function cached(key, ttlSec, producer, env) {
   const cache = caches.default;
-  const req = new Request('https://cache.stay.internal/' + key);
+  const req = new Request('https://cache.stay.internal/' + key + (env ? '-' + (await tokenTag(env)) : ''));
   const hit = await cache.match(req);
   if (hit) return hit.json();
   const value = await producer();
@@ -49,7 +55,7 @@ async function cached(key, ttlSec, producer) {
 
 export function getBot(env) {
   if (!env.DISCORD_TOKEN) return Promise.resolve({ id: env.CLIENT_ID || null, name: 'stay', avatar: null });
-  return cached('bot-v1', 600, async () => {
+  return cached('bot-v2', 600, async () => {
     try {
       const { data: u } = await discord(env, '/users/@me');
       const ext = u.avatar && u.avatar.startsWith('a_') ? 'gif' : 'png';
@@ -58,7 +64,7 @@ export function getBot(env) {
         avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${ext}` : null,
       };
     } catch { return { id: env.CLIENT_ID || null, name: 'stay', avatar: null }; }
-  });
+  }, env);
 }
 
 export async function clientId(env) {
@@ -67,7 +73,7 @@ export async function clientId(env) {
 
 export function getServers(env) {
   if (!env.DISCORD_TOKEN) return Promise.resolve(null);
-  return cached('servers-v1', 60, async () => {
+  return cached('servers-v2', 60, async () => {
     const guilds = [];
     let after = null, latency = 0;
     for (let page = 0; page < 25; page++) {
@@ -92,7 +98,7 @@ export function getServers(env) {
           icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.${g.icon.startsWith('a_') ? 'gif' : 'png'}?size=128` : null,
         })),
     };
-  });
+  }, env);
 }
 
 // ── live stats from the bot ────────────────────────────────
