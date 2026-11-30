@@ -76,7 +76,7 @@ footer.ft{border-top:1px solid var(--line);margin-top:80px;padding:32px 0}
 .ft-inner{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
 .ft-left{display:flex;align-items:center;gap:11px;color:var(--txt-faint);font-size:14px}
 .ft-left .logo img{display:block;opacity:.8}
-.ft-links{display:flex;gap:24px;font-size:14px;color:var(--txt-dim)}
+.ft-links{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--txt-dim)}
 .ft-links a:hover{color:#fff}
 
 @keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
@@ -303,3 +303,11 @@ body.sheet-open .sheet-links a{opacity:1;transform:none;transition-delay:calc(.1
 @keyframes ld-letter{to{opacity:1;transform:none}}
 @keyframes ld-bar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @media(prefers-reduced-motion:reduce){#loader{display:none!important}}
+
+/* never let anything push the page sideways on phones */
+html,body{max-width:100%;overflow-x:clip}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+@media(max-width:600px){
+  .ft-inner{flex-direction:column;align-items:flex-start}
+  .wrap{padding:0 18px}
+}
