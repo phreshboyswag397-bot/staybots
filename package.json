@@ -1,0 +1,13 @@
+{
+  "name": "stay-site",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Website for the stay Discord bot — runs on Cloudflare Pages + Functions.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

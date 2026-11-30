@@ -1,0 +1,11 @@
+# Only for testing on your own PC with `npm run dev`.
+# Copy to .dev.vars (never commit it). On Cloudflare, set these in the dashboard instead.
+DISCORD_TOKEN=
+CLIENT_ID=
+CLIENT_SECRET=
+BASE_URL=http://localhost:8787
+SESSION_SECRET=
+SUPPORT_URL=https://discord.gg/staybot
+INVITE_PERMS=8
+BOT_STATS_URL=
+STATS_SECRET=
