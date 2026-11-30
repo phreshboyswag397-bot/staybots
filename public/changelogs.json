@@ -1,0 +1,12 @@
+[
+  {
+    "version": "stay website launch",
+    "date": "2026-11-30",
+    "tag": "new",
+    "items": [
+      "New site for stay: live stats, the full command list straight from the bot, docs, an embed builder and a status page.",
+      "Command list now covers all 27 help categories — 1,000+ entries pulled from the bot's own commands.json.",
+      "Bot name and avatar load live from Discord, so the site always matches the bot."
+    ]
+  }
+]

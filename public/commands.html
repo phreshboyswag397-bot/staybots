@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commands · stay</title>
+<link rel="icon" type="image/png" href="/favicon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .toolbar{display:flex;gap:12px;margin:6px 0 30px;align-items:stretch;position:relative;z-index:20}
+  .search{flex:1;min-width:0;display:flex;align-items:center;gap:11px;
+    background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:0 16px}
+  .search svg{color:var(--peri);flex:0 0 18px}
+  .search input{flex:1;background:none;border:none;outline:none;color:var(--txt);
+    font-size:15px;font-family:var(--font-body);padding:15px 0}
+  .search input::placeholder{color:var(--txt-faint)}
+  .catbox{position:relative;flex:0 0 auto;width:230px}
+  .catbox-btn{width:100%;height:100%;display:flex;align-items:center;gap:10px;
+    background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:0 16px;
+    cursor:pointer;color:var(--txt);font-size:15px;transition:.14s}
+  .catbox-btn:hover{border-color:var(--line-2)}
+  .catbox-btn .ic{color:var(--peri);flex:0 0 16px;display:grid;place-items:center}
+  .catbox-btn .lbl{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .catbox-btn .cnt{margin-left:auto;font-family:var(--font-mono);font-size:12px;color:var(--txt-faint)}
+  .catbox-btn .chev{flex:0 0 14px;color:var(--txt-faint);transition:.2s}
+  .catbox.open .catbox-btn .chev{transform:rotate(180deg)}
+  .catbox-menu{position:absolute;top:calc(100% + 8px);right:0;width:290px;max-height:360px;
+    overflow-y:auto;background:#1e0918;border:1px solid var(--line-2);border-radius:14px;
+    padding:6px;box-shadow:0 18px 50px -18px rgba(0,0,0,.85);display:none}
+  .catbox.open .catbox-menu{display:block}
+  .catbox-menu::-webkit-scrollbar{width:8px}.catbox-menu::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:4px}
+  .cat-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;
+    cursor:pointer;color:var(--txt-dim);font-size:14.5px;transition:.12s}
+  .cat-item:hover{background:rgba(255,255,255,.04);color:#fff}
+  .cat-item.on{background:rgba(255,255,255,.12);color:var(--peri)}
+  .cat-item .cn{font-weight:500}
+  .cat-item .cc{margin-left:auto;font-family:var(--font-mono);font-size:12px;color:var(--txt-faint)}
+  .cat-item.on .cc{color:var(--peri)}
+
+  .group{margin-bottom:30px;scroll-margin-top:100px}
+  .group-h{display:flex;align-items:center;gap:11px;margin:34px 0 16px}
+  .group-h h2{font-family:var(--font-display);font-size:20px;font-weight:600;letter-spacing:-.02em}
+  .group-h .ct{font-family:var(--font-mono);font-size:11px;color:var(--txt-faint);
+    background:var(--surface);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+  .group-h .rule{flex:1;height:1px;background:var(--line)}
+
+  .cmd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .card-cmd{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--surface);
+    padding:18px 20px;transition:.16s;display:flex;flex-direction:column}
+  .card-cmd:hover{border-color:var(--line-2);background:var(--surface-2)}
+  .card-cmd .catlabel{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--txt-faint);margin-bottom:11px;display:flex;align-items:center;gap:7px}
+  .card-cmd .catlabel .dot{width:5px;height:5px;border-radius:50%;background:var(--peri);opacity:.8}
+  .card-cmd .cmd-line{font-family:var(--font-mono);font-size:15px;font-weight:600;line-height:1.5;
+    display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .card-cmd .cmd-line .pfx{color:var(--txt-faint);font-weight:400}
+  .card-cmd .cmd-line .nm{color:#fff;font-family:var(--font-display);font-weight:700;font-size:19px;letter-spacing:-.01em}
+  .card-cmd .usage{font-family:var(--font-mono);font-size:13px;font-weight:400}
+  .card-cmd .usage .u-req{color:var(--peri)}
+  .card-cmd .usage .u-opt{color:var(--txt-faint)}
+  .card-cmd .cdesc{color:var(--txt-dim);font-size:13.5px;line-height:1.5;margin-top:9px}
+  .metas{margin-top:16px;display:flex;flex-direction:column;gap:14px}
+  .meta{display:block}
+  .meta-l{display:block;font-family:var(--font-body);font-size:12.5px;font-weight:600;
+    color:var(--txt-faint);margin-bottom:9px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:11.5px;line-height:1.4;
+    padding:4px 10px;border-radius:8px;background:rgba(20,5,15,.7);border:1px solid var(--line-2);color:var(--txt-dim);white-space:nowrap;transition:.2s}
+  .chip.opt{color:#ffd1e8;border-color:rgba(255,140,198,.4)}
+  .chip.perm{color:#ffc2e1;background:rgba(255,140,198,.08);border-color:rgba(255,140,198,.25)}
+  .chip.none{color:var(--txt-faint);background:rgba(255,255,255,.03)}
+  .copy{position:absolute;top:16px;right:16px;background:none;border:1px solid var(--line);
+    width:30px;height:30px;border-radius:8px;color:var(--txt-faint);cursor:pointer;transition:.14s;
+    display:grid;place-items:center;opacity:0}
+  .card-cmd:hover .copy{opacity:1}
+  .copy:hover{border-color:var(--peri-deep);color:var(--peri)}
+  .card-cmd.note-card{justify-content:center;border-style:dashed}
+  .card-cmd.note-card .cdesc{margin:0}
+  .none{color:var(--txt-faint);padding:50px 0;text-align:center;font-size:15px}
+  .chip.none{padding:4px 10px;font-size:12px;text-align:left}
+  @media(max-width:680px){.toolbar{flex-direction:column}.catbox{width:100%}.catbox-menu{width:100%}}
+</style></head><body>
+<div class="ambient"></div>
+<script src="/shared.js"></script>
+<main class="wrap">
+  <div class="page-head">
+    <span class="eyebrow">reference</span>
+    <h1 id="ph"></h1>
+    <p>Every command stay ships, pulled straight from the bot. Search by name, or pick a category.</p>
+  </div>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" placeholder="Search commands… (e.g. ban, vc, embed)" autocomplete="off">
+    </div>
+    <div class="catbox" id="catbox">
+      <button class="catbox-btn" id="catbtn" aria-haspopup="listbox">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span class="lbl" id="catlbl">All categories</span>
+        <span class="cnt" id="catcnt"></span>
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="catbox-menu" id="catmenu" role="listbox"></div>
+    </div>
+  </div>
+
+  <div id="out"><div class="none">Loading commands…</div></div>
+</main>
+
+<script>
+mountChrome('commands');
+typewriter(document.getElementById('ph'),'Commands',{speed:55});
+let DATA=[], active='all';
+
+// inferred permission per category (the bot strings don't carry perms)
+const PERMS={
+  'Moderation':['moderate_members'],'Server':['manage_guild'],'Anti-Nuke':['administrator'],
+  'Fake Permissions':['administrator'],
+  'Role':['manage_roles'],'Welcome':['manage_guild'],'Booster Role':['manage_guild'],
+  'Filter & Automod':['manage_guild'],'Settings':['manage_guild'],'Suggestions':['manage_guild'],
+  'Responders &':['manage_guild'],'VoiceMaster':['manage_channels'],'Invites':['manage_guild'],
+  'Tickets':['manage_guild'],'Server Stats':['manage_guild'],'Sticky Messages':['manage_messages'],
+  'Embeds & Messages':['manage_messages'],'Logging':['manage_guild']
+};
+function permsFor(title){const k=shortTitle(title);return PERMS[k]||[];}
+
+function realCount(cat){return cat.cmds.filter(l=>/^[a-z0-9]/.test(l)&&!l.startsWith('-#')&&!l.startsWith('—')).length;}
+function shortTitle(t){return t.replace(/ Commands$/,'');}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+// parse one line into {name, args:[...], opts:[...], desc, alias, note}
+function parse(line){
+  if(line==='') return {kind:'spacer'};
+  const sec=line.match(/^—\s*(.+?)\s*—$/); if(sec) return {kind:'subhead',text:sec[1]};
+  let alias=null;const am=line.match(/\((alias(?:es)?:\s*[^)]+)\)/i);
+  if(am)alias=am[1].replace(/^alias(?:es)?:\s*/i,'');
+  let work=line.replace(/\s*\((alias(?:es)?:[^)]+)\)/i,'').trim();
+  let desc='';const dm=work.split(/\s+[—–]\s+/);
+  if(dm.length>1){work=dm[0].trim();desc=dm.slice(1).join(' — ').trim();}
+  const tokens=work.split(/\s+/);
+  const first=tokens[0];
+  const looksCmd=/^[a-z0-9][a-z0-9_]*(\/[a-z0-9_]+)?$/i.test(first)&&/^[a-z0-9]/.test(line)&&!line.startsWith('-#');
+  if(!looksCmd) return {kind:'note',text:line.replace(/^-#\s*/,'')};
+  // command name = leading lowercase words until we hit an arg token (<...>, [...], @, #)
+  let i=1, nameParts=[first];
+  while(i<tokens.length && /^[a-z][a-z0-9_]*$/i.test(tokens[i]) && !/^[<\[@#]/.test(tokens[i])){
+    nameParts.push(tokens[i]); i++;
+  }
+  const rest=tokens.slice(i);
+  const args=[]; // {label, optional}
+  // group args: split on whitespace but keep <...> [...] chunks
+  const joined=rest.join(' ');
+  const re=/(\[[^\]]*\]|<[^>]*>|@\w+|#\w+|\S+)/g; let mm;
+  while((mm=re.exec(joined))){
+    let t=mm[1];
+    const optional=t.startsWith('[');
+    let label=t.replace(/^[\[<]|[\]>]$/g,'').trim();
+    if(label) args.push({label,optional});
+  }
+  return {kind:'cmd',name:nameParts.join(' '),args,desc,alias};
+}
+
+function renderCard(r,perms){
+  const argChips = r.args.length
+    ? r.args.map(a=>`<span class="chip ${a.optional?'opt':''}">${esc(a.label)}</span>`).join('')
+    : '<span class="chip none">None</span>';
+  const permChips = perms.length
+    ? perms.map(p=>`<span class="chip perm">${esc(p)}</span>`).join('')
+    : '<span class="chip none">None</span>';
+  const full=',' + r.name + (r.args.length?' '+r.args.map(a=>a.optional?'['+a.label+']':'<'+a.label+'>').join(' '):'');
+  const usage = r.args.length
+    ? r.args.map(a=>a.optional?`<span class="u-opt">[${esc(a.label)}]</span>`:`<span class="u-req">&lt;${esc(a.label)}&gt;</span>`).join(' ')
+    : '';
+  let meta=`<div class="meta"><span class="meta-l">arguments</span><div class="chips">${argChips}</div></div>`;
+  meta+=`<div class="meta"><span class="meta-l">permissions</span><div class="chips">${permChips}</div></div>`;
+  if(r.alias) meta+=`<div class="meta"><span class="meta-l">aliases</span><div class="chips">${r.alias.split(/,\s*/).map(a=>`<span class="chip">${esc(a)}</span>`).join('')}</div></div>`;
+  return `<div class="card-cmd">
+    <button class="copy" data-cp="${esc(full).replace(/"/g,'&quot;')}" title="Copy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+    <div class="cmd-line"><span class="pfx">,</span><span class="nm">${esc(r.name)}</span>${usage?` <span class="usage">${usage}</span>`:''}</div>
+    ${r.desc?`<div class="cdesc">${esc(r.desc)}</div>`:''}
+    <div class="metas">${meta}</div>
+  </div>`;
+}
+
+let PARSED=[];
+function buildParsed(){
+  PARSED=DATA.map(cat=>({
+    title:cat.title, short:shortTitle(cat.title), perms:permsFor(cat.title),
+    rows:cat.cmds.map(raw=>({low:String(raw).toLowerCase(), r:parse(raw)}))
+  }));
+}
+
+function render(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  const out=document.getElementById('out');
+  let html='', shown=0;
+  for(const cat of PARSED){
+    if(active!=='all' && cat.title!==active) continue;
+    let cards='', cnt=0;
+    for(const row of cat.rows){
+      if(q && !row.low.includes(q)) continue;
+      const r=row.r;
+      if(r.kind==='spacer'||r.kind==='subhead') continue;
+      if(r.kind==='note'){
+        cards+=`<div class="card-cmd note-card"><div class="cdesc">${esc(r.text)}</div></div>`;cnt++;continue;
+      }
+      cnt++; cards+=renderCard(r,cat.perms);
+    }
+    if(!cnt) continue;
+    shown++;
+    html+=`<section class="group" id="cat-${slug(cat.title)}">
+      <div class="group-h"><h2>${esc(cat.short)}</h2><span class="ct">${cnt}</span><span class="rule"></span></div>
+      <div class="cmd-grid">${cards}</div></section>`;
+  }
+  out.innerHTML=shown?html:'<div class="none">No commands match “'+esc(q)+'”.</div>';
+  out.querySelectorAll('.copy').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();navigator.clipboard?.writeText(b.dataset.cp);
+    const o=b.innerHTML;b.innerHTML='✓';b.style.color='var(--green)';
+    setTimeout(()=>{b.innerHTML=o;b.style.color='';},1100);
+  });
+}
+
+function setActive(val,label,count){
+  active=val;
+  document.getElementById('catlbl').textContent=label;
+  document.getElementById('catcnt').textContent=count;
+  document.querySelectorAll('.cat-item').forEach(x=>x.classList.toggle('on',x.dataset.c===val));
+  document.getElementById('catbox').classList.remove('open');
+  render(); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+(async()=>{
+  try{
+    DATA=await (await fetch('/commands.json')).json();
+    const total=DATA.reduce((n,c)=>n+realCount(c),0);
+    document.getElementById('catcnt').textContent=total+'+';
+    const items=[`<div class="cat-item on" data-c="all" data-label="All categories" data-count="${total}+">
+        <span class="cn">All categories</span><span class="cc">${total}+</span></div>`]
+      .concat(DATA.map(c=>{const n=realCount(c);
+        return `<div class="cat-item" data-c="${esc(c.title)}" data-label="${esc(shortTitle(c.title))}" data-count="${n}">
+          <span class="cn">${esc(shortTitle(c.title))}</span><span class="cc">${n}</span></div>`;}));
+    document.getElementById('catmenu').innerHTML=items.join('');
+    document.querySelectorAll('.cat-item').forEach(it=>it.onclick=()=>setActive(it.dataset.c,it.dataset.label,it.dataset.count));
+    buildParsed();
+    render();
+  }catch(e){document.getElementById('out').innerHTML='<div class="none">Couldn’t load commands.</div>';}
+})();
+
+const box=document.getElementById('catbox');
+document.getElementById('catbtn').onclick=e=>{e.stopPropagation();box.classList.toggle('open');};
+document.addEventListener('click',e=>{if(!box.contains(e.target))box.classList.remove('open');});
+let _searchT; document.getElementById('q').addEventListener('input',()=>{clearTimeout(_searchT);_searchT=setTimeout(render,130);});
+</script>
+</body></html>

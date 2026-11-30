@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>stay</title>
+<link rel="icon" type="image/png" href="/favicon.png?v=4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<meta name="description" content="A Discord bot for moderation, automation, and social tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  /* ── centered hero (stain-style) ── */
+  .hero{text-align:center;max-width:900px;margin:0 auto;padding:52px 0 26px}
+  .hero-title{font-family:var(--font-display);font-weight:700;
+    font-size:clamp(46px,7.4vw,88px);line-height:1.0;letter-spacing:-.025em;color:#fff;
+    opacity:0;transform:translateY(20px);animation:heroUp .7s .05s cubic-bezier(.2,.7,.2,1) forwards}
+  .hero-title .grad{background:linear-gradient(180deg,#ffd1e8 0%,#ff8cc6 55%,#ff5fa8 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+  .hero-title .dot{color:var(--peri);-webkit-text-fill-color:var(--peri)}
+  .hero-sub{font-family:var(--font-body);font-weight:600;color:var(--txt-dim);
+    font-size:clamp(15px,1.55vw,18.5px);line-height:1.62;max-width:620px;margin:26px auto 34px;
+    opacity:0;transform:translateY(18px);animation:heroUp .7s .16s cubic-bezier(.2,.7,.2,1) forwards}
+  .hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
+    opacity:0;transform:translateY(16px);animation:heroUp .7s .26s cubic-bezier(.2,.7,.2,1) forwards}
+  .hero-cta .btn{font-size:15.5px;padding:15px 26px;font-weight:600}
+  .hero-stats{font-family:var(--font-body);font-weight:600;color:var(--txt-dim);font-size:14.5px;
+    margin-top:30px;opacity:0;animation:heroUp .7s .36s cubic-bezier(.2,.7,.2,1) forwards}
+  .hero-stats b{color:#fff;font-weight:800}
+  @keyframes heroUp{to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){
+    .hero-title,.hero-sub,.hero-cta,.hero-stats{opacity:1;transform:none;animation:none}
+  }
+
+
+  /* ── sleepy mascot above the hero ── */
+  .mascot{position:relative;width:118px;height:118px;margin:0 auto 26px;
+    opacity:0;animation:heroUp .8s .0s cubic-bezier(.2,.7,.2,1) forwards}
+  .mascot .bob{position:absolute;inset:0;animation:bob 4.5s ease-in-out infinite}
+  .mascot img{width:100%;height:100%;border-radius:50%;display:block;
+    box-shadow:0 0 0 4px rgba(255,140,198,.25),0 0 0 10px rgba(255,140,198,.07),0 20px 60px -10px rgba(255,95,168,.7);
+    transition:transform .6s var(--ease)}
+  .mascot:hover img{transform:scale(1.06) rotate(-4deg)}
+  .mascot .ring{position:absolute;inset:-18px;border-radius:50%;border:1px dashed rgba(255,170,215,.35);animation:spin 26s linear infinite}
+  .mascot .zz{position:absolute;right:-26px;top:-10px;font-family:var(--font-display);font-weight:700;color:var(--blush);
+    text-shadow:0 0 12px rgba(255,140,198,.9);opacity:0;animation:zz 3s ease-out infinite}
+  .mascot .zz:nth-of-type(2){animation-delay:1s;font-size:22px}
+  .mascot .zz:nth-of-type(3){animation-delay:2s;font-size:30px}
+  .mascot .orb{position:absolute;width:18px;height:18px;animation:orbit 9s linear infinite}
+  .mascot .orb svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 6px rgba(255,140,198,.8))}
+  .mascot .orb.o2{animation-duration:12s;animation-direction:reverse;width:14px;height:14px}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes zz{0%{opacity:0;transform:translate(0,14px) rotate(-10deg) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(34px,-46px) rotate(12deg) scale(1.1)}}
+  @keyframes orbit{from{transform:rotate(0) translateX(84px) rotate(0)}to{transform:rotate(360deg) translateX(84px) rotate(-360deg)}}
+  .mascot .orb{left:calc(50% - 9px);top:calc(50% - 9px)}
+  .hero-title .dot{color:var(--pink-2);-webkit-text-fill-color:var(--pink-2);display:inline-block;animation:dotpulse 2.4s ease-in-out infinite}
+  @keyframes dotpulse{50%{transform:scale(1.25);text-shadow:0 0 18px rgba(255,95,168,.9)}}
+  .hero-stats b{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .stat .v{background:linear-gradient(180deg,#fff,#ffc2e1);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .stat .k{color:var(--peri)}
+  .stats-head h2 img{box-shadow:0 0 0 2px rgba(255,140,198,.4),0 0 16px rgba(255,140,198,.5)}
+  @media(prefers-reduced-motion:reduce){.mascot,.mascot *{animation:none!important;opacity:1}}
+
+  /* marquee (kept) */
+  .marquee{margin:10px auto 30px;max-width:1000px;overflow:hidden;padding:6px 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+  .marquee-track{display:flex;gap:34px;width:max-content;animation:scroll 38s linear infinite}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .srv{display:flex;align-items:center;gap:10px;flex:0 0 auto;opacity:.8;transition:opacity .2s}
+  .srv:hover{opacity:1}
+  .srv .ava{width:32px;height:32px;border-radius:50%;flex:0 0 32px;object-fit:cover;
+    background:var(--surface-3);display:grid;place-items:center;font-family:var(--font-mono);
+    font-weight:600;color:var(--peri);font-size:13px;border:1px solid var(--line)}
+  .srv .nm{font-family:var(--font-mono);font-weight:600;font-size:13px;color:#fff;white-space:nowrap;line-height:1.1}
+  .srv .mc{font-size:11px;color:var(--txt-faint);margin-top:1px;white-space:nowrap}
+  .marquee.loading{height:34px}
+
+  /* ════════════════════════════════════════════════════════
+     LIVE SHOWCASE — "stay in live action"
+     ════════════════════════════════════════════════════════ */
+  .showcase{padding:46px 0 30px}
+  .show-head{max-width:680px;margin:0 auto 44px;text-align:center}
+  .show-head .eyebrow{justify-content:center}
+  .show-head h2{font-family:var(--font-display);font-size:clamp(28px,3.8vw,44px);font-weight:700;
+    letter-spacing:-.02em;line-height:1.06;margin:16px 0 14px}
+  .show-head h2 .live{position:relative;color:var(--peri)}
+  .show-head h2 .live::after{content:'';position:absolute;left:0;right:0;bottom:6px;height:9px;
+    background:linear-gradient(90deg,rgba(255,255,255,.28),transparent);z-index:-1;border-radius:4px}
+  .show-head p{font-family:var(--font-body);font-weight:600;color:var(--txt-faint);font-size:14px;line-height:1.7;max-width:520px;margin:0 auto}
+
+  /* a "demo block": copy on one side, live window on the other */
+  .demo-block{display:grid;grid-template-columns:.78fr 1.22fr;gap:40px;align-items:center;
+    padding:34px 0}
+  .demo-block.flip{grid-template-columns:1.22fr .78fr}
+  .demo-block.flip .demo-copy{order:2}
+  .demo-copy .tag{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--peri);display:flex;align-items:center;gap:9px;margin-bottom:16px}
+  .demo-copy .tag::before{content:'';width:18px;height:1px;background:var(--peri-deep)}
+  .demo-copy h3{font-family:var(--font-display);font-size:clamp(23px,2.7vw,30px);font-weight:700;
+    letter-spacing:-.01em;line-height:1.12;margin-bottom:14px}
+  .demo-copy h3 .m{color:#c07ba3;font-weight:500}
+  .demo-copy p{color:var(--txt-dim);font-size:14.5px;line-height:1.7;margin-bottom:22px;max-width:380px}
+  .demo-copy .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .demo-copy .chip{font-family:var(--font-mono);font-size:12px;color:var(--txt-dim);
+    background:var(--surface-2);border:1px solid var(--line);padding:7px 12px;border-radius:999px;transition:.18s}
+  .demo-copy .chip:hover{border-color:var(--peri-deep);color:#fff}
+
+  /* the faux app window */
+  .win{background:linear-gradient(180deg,rgba(40,12,31,.92),rgba(20,6,16,.94));
+    border:1px solid var(--line-2);border-radius:18px;overflow:hidden;
+    box-shadow:0 50px 120px -50px rgba(255,60,150,.35),0 0 0 1px rgba(255,182,219,.06);
+    position:relative}
+  .win::before{content:'';position:absolute;inset:0;border-radius:18px;padding:1px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,170,215,.35),transparent 40%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;opacity:.7}
+  .win-bar{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line);
+    background:rgba(255,255,255,.015)}
+  .win-bar .dots{display:flex;gap:6px}
+  .win-bar .dots i{width:11px;height:11px;border-radius:50%;background:#5a2048;display:block}
+  .win-bar .ttl{font-family:var(--font-mono);font-size:12px;color:var(--txt-faint);letter-spacing:.04em;
+    margin:0 auto;display:flex;align-items:center;gap:8px}
+  .win-bar .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 0 0 rgba(67,224,138,.6);animation:pulseDot 1.8s infinite}
+  @keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(67,224,138,.5)}70%{box-shadow:0 0 0 7px rgba(67,224,138,0)}100%{box-shadow:0 0 0 0 rgba(67,224,138,0)}}
+
+  /* ── VoiceMaster demo ── */
+  .vm{display:grid;grid-template-columns:1.05fr .95fr;min-height:300px}
+  .vm-tree{padding:18px 16px;border-right:1px solid var(--line)}
+  .vm-lbl{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--txt-faint);display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .vm-lbl .plus{color:var(--txt-faint)}
+  .vm-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;
+    font-family:var(--font-mono);font-size:13px;color:var(--txt-dim);transition:.25s}
+  .vm-row svg{flex:0 0 auto;color:var(--txt-faint)}
+  .vm-row.hash{color:#fff;font-weight:600}
+  .vm-jtc{color:var(--txt-faint);position:relative}
+  .vm-jtc.hot{color:var(--peri);background:rgba(255,255,255,.08)}
+  .vm-created{margin-top:4px;border-radius:10px;overflow:hidden;
+    max-height:0;opacity:0;transition:max-height .5s cubic-bezier(.2,.7,.2,1),opacity .4s}
+  .vm-created.on{max-height:200px;opacity:1}
+  .vm-created .ch{display:flex;align-items:center;gap:9px;padding:9px;border-radius:8px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);transition:.3s}
+  .vm-created .ch.dim{opacity:.42;filter:saturate(.4)}
+  .vm-created .ch .nm{font-family:var(--font-mono);font-size:13px;color:#fff;font-weight:600;white-space:nowrap}
+  .vm-created .ch .badges{margin-left:auto;display:flex;gap:5px;align-items:center}
+  .vm-created .ch .pill{font-family:var(--font-mono);font-size:10px;padding:2px 7px;border-radius:999px;
+    background:var(--surface-3);border:1px solid var(--line);color:var(--txt-dim);
+    opacity:0;transform:scale(.8);transition:.25s}
+  .vm-created .ch .pill.on{opacity:1;transform:none}
+  .vm-created .ch .pill.lock{color:var(--amber);border-color:rgba(226,184,92,.3)}
+  .vm-created .ch .pill.lim{color:var(--peri);border-color:rgba(255,255,255,.3)}
+  .vm-created .timer{font-family:var(--font-mono);font-size:11px;color:var(--txt-faint);margin-left:6px}
+  .vm-occ{display:flex;align-items:center;gap:8px;padding:6px 9px 6px 22px;
+    font-family:var(--font-mono);font-size:12px;color:var(--txt-dim)}
+  .vm-occ .ava{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#ffb3d9,#ff5fa8);
+    flex:0 0 20px;display:grid;place-items:center;font-size:10px;color:#fff;font-weight:700}
+  .vm-status{padding:5px 9px 5px 22px;font-family:var(--font-mono);font-size:11.5px;color:var(--txt-faint);
+    display:flex;align-items:center;gap:6px}
+  /* the flying joiner */
+  .vm-joiner{position:absolute;width:26px;height:26px;border-radius:50%;
+    background:linear-gradient(135deg,#ffb3d9,#ff5fa8);display:grid;place-items:center;
+    font-family:var(--font-mono);font-size:11px;color:#fff;font-weight:700;
+    box-shadow:0 6px 20px -4px rgba(255,255,255,.7);opacity:0;z-index:5;pointer-events:none}
+
+  .vm-deck{padding:18px 16px}
+  .vm-deck .vm-lbl{margin-bottom:14px}
+  .deck-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .deck-btn{aspect-ratio:1;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+    color:var(--txt-faint);transition:.28s cubic-bezier(.2,.7,.2,1)}
+  .deck-btn svg{transition:.28s}
+  .deck-btn span{font-family:var(--font-mono);font-size:10px;letter-spacing:.02em}
+  .deck-btn.fire{background:var(--peri);border-color:var(--peri);color:#000;
+    transform:translateY(-3px);box-shadow:0 14px 30px -12px rgba(255,255,255,.7)}
+  .deck-btn.fire svg{color:#000}
+  .deck-btn.done{border-color:var(--line-2);color:var(--txt-dim)}
+
+  /* ── Moderation chat demo ── */
+  .mod{display:grid;grid-template-columns:.62fr 1.38fr;min-height:320px}
+  .mod-side{padding:18px 14px;border-right:1px solid var(--line)}
+  .mod-cat{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;
+    font-family:var(--font-mono);font-size:13px;color:var(--txt-faint);transition:.25s;margin-bottom:3px}
+  .mod-cat svg{flex:0 0 auto}
+  .mod-cat.on{background:rgba(255,255,255,.1);color:#fff}
+  .mod-cat.on svg{color:var(--peri)}
+  .mod-side .suite{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--txt-faint);margin:18px 0 10px;padding:0 11px}
+  .mod-side .suite-list{display:flex;flex-wrap:wrap;gap:6px;padding:0 11px}
+  .mod-side .scmd{font-family:var(--font-mono);font-size:11px;color:var(--txt-dim);
+    background:var(--surface-2);border:1px solid var(--line);padding:3px 8px;border-radius:6px;transition:.2s}
+  .mod-side .scmd.flash{color:#000;background:var(--peri);border-color:var(--peri)}
+  .mod-chat{padding:16px 18px;display:flex;flex-direction:column}
+  .mod-chead{font-family:var(--font-mono);font-size:12px;color:var(--txt-faint);
+    padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+  .mod-stream{display:flex;flex-direction:column;gap:14px;flex:1;justify-content:flex-end}
+  .msg{display:flex;gap:11px;animation:msgIn .35s cubic-bezier(.2,.7,.2,1)}
+  @keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .msg .av{width:34px;height:34px;border-radius:50%;flex:0 0 34px}
+  .msg .av.user{background:linear-gradient(135deg,#5865F2,#404eed);display:grid;place-items:center;
+    font-family:var(--font-mono);font-size:13px;color:#fff;font-weight:700}
+  .msg .av.bot{background:#2a0f22;border:1px solid var(--line-2);display:grid;place-items:center;padding:5px}
+  .msg .av.bot img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 6px rgba(255,255,255,.5))}
+  .msg .body{min-width:0;flex:1}
+  .msg .who{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+  .msg .who b{font-family:var(--font-mono);font-size:13.5px;color:#fff}
+  .msg .who .app{font-family:var(--font-mono);font-size:9px;letter-spacing:.04em;background:var(--peri);
+    color:#000;padding:1px 5px;border-radius:4px;font-weight:700}
+  .msg .who time{font-family:var(--font-mono);font-size:10.5px;color:var(--txt-faint)}
+  .msg .txt{font-family:var(--font-mono);font-size:13.5px;color:var(--txt-dim);line-height:1.5}
+  .msg .txt .cmd{color:#fff}
+  .msg .txt .mention{background:rgba(255,255,255,.18);color:var(--peri-bright);padding:0 4px;border-radius:4px}
+  .msg .caret{display:inline-block;width:7px;height:15px;background:var(--peri);vertical-align:-3px;
+    margin-left:1px;animation:tw-blink 1s steps(1) infinite}
+  .msg .embed{border-left:3px solid var(--peri);background:rgba(255,255,255,.06);
+    border-radius:5px;padding:11px 14px;margin-top:2px;display:inline-flex;align-items:center;gap:9px;
+    font-family:var(--font-mono);font-size:13.5px;color:#e9e7f5}
+  .msg .embed .ico{font-size:15px}
+  .msg .embed b{color:#fff}
+  .msg .embed .mention{background:rgba(255,255,255,.2);color:var(--peri-bright);padding:0 4px;border-radius:4px}
+
+  /* ── Antinuke feed demo ── */
+  .an{padding:8px 4px;min-height:280px}
+  .an-feed{display:flex;flex-direction:column;gap:0;font-family:var(--font-mono);padding:6px 4px}
+  .an-row{display:grid;grid-template-columns:auto auto 1fr auto;gap:12px;align-items:center;
+    padding:13px 16px;border-bottom:1px solid var(--line);font-size:13px;
+    animation:rowIn .4s cubic-bezier(.2,.7,.2,1)}
+  @keyframes rowIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+  .an-row:last-child{border-bottom:none}
+  .an-row .t{color:var(--txt-faint);font-size:11.5px}
+  .an-row .ic{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px}
+  .an-row .ic.warn{background:rgba(226,184,92,.14);color:var(--amber)}
+  .an-row .ic.act{background:rgba(255,255,255,.14);color:var(--peri)}
+  .an-row .ic.ok{background:rgba(67,224,138,.14);color:var(--green)}
+  .an-row .ms{color:#d9d8e3}
+  .an-row .ms b{color:#fff}
+  .an-row .ms .u{color:var(--peri-bright)}
+  .an-row .tagx{font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+  .an-row .tagx.threat{background:rgba(226,92,122,.12);color:var(--red);border:1px solid rgba(226,92,122,.25)}
+  .an-row .tagx.fixed{background:rgba(67,224,138,.1);color:var(--green);border:1px solid rgba(67,224,138,.22)}
+
+  /* ── scroll reveal ── */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}
+
+  /* ── features section ── */
+  .features{padding:30px 0 90px}
+  .feat-eyebrow{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--txt-faint);display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .feat-eyebrow::before{content:'';width:22px;height:1px;background:var(--peri-deep)}
+  .feat-h{font-family:var(--font-display);font-size:clamp(28px,3.6vw,40px);font-weight:700;
+    letter-spacing:-.01em;margin-bottom:34px}
+  .feat-h .slash{color:var(--peri);font-weight:400;margin:0 6px}
+  .feat-h .b{color:#f6f5fb}.feat-h .m{color:#c07ba3;font-weight:500}
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .feat-card{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--surface);
+    padding:24px;overflow:hidden;opacity:0;transform:translateY(16px);transition:.5s cubic-bezier(.2,.7,.2,1)}
+  .feat-card.in{opacity:1;transform:none}
+  .feat-card:hover{border-color:var(--line-2);background:var(--surface-2)}
+  .feat-card .num{position:absolute;top:24px;right:24px;font-family:var(--font-mono);font-size:12px;color:var(--txt-faint)}
+  .feat-card .fi{width:42px;height:42px;border-radius:11px;background:var(--surface-3);border:1px solid var(--line);
+    display:grid;place-items:center;color:var(--peri);margin-bottom:18px;transition:.2s}
+  .feat-card:hover .fi{background:var(--peri);color:#000;border-color:var(--peri);transform:translateY(-2px)}
+  .feat-card h3{font-family:var(--font-display);font-size:17px;font-weight:600;margin-bottom:9px}
+  .feat-card p{color:var(--txt-dim);font-size:14px;line-height:1.6;margin-bottom:16px}
+  .feat-card .more{font-family:var(--font-mono);font-size:12.5px;color:var(--txt-faint);
+    display:inline-flex;align-items:center;gap:6px;transition:.15s}
+  .feat-card:hover .more{color:var(--peri);gap:9px}
+
+  /* closing CTA */
+  .closing{text-align:center;padding:30px 0 100px}
+  .closing .ce{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--peri);margin-bottom:14px}
+  .closing h2{font-family:var(--font-display);font-size:clamp(26px,3.4vw,38px);font-weight:700;
+    letter-spacing:-.01em;margin-bottom:26px;line-height:1.15}
+  .closing h2 .m{color:#c07ba3;font-weight:500}
+
+  @media(max-width:980px){
+    .demo-block,.demo-block.flip{grid-template-columns:1fr;gap:26px}
+    .demo-block.flip .demo-copy{order:0}
+    .demo-copy p{max-width:none}
+  }
+  @media(max-width:920px){
+    .feat-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:560px){
+    .vm{grid-template-columns:1fr}
+    .vm-tree{border-right:none;border-bottom:1px solid var(--line)}
+    .mod{grid-template-columns:1fr}
+    .mod-side{border-right:none;border-bottom:1px solid var(--line)}
+    .deck-grid{grid-template-columns:repeat(5,1fr)}
+    .an-row{grid-template-columns:auto 1fr auto;gap:9px}
+    .an-row .t{display:none}
+  }
+
+  /* ── live stats ── */
+  .stats{margin:10px auto 70px;max-width:var(--maxw)}
+  .stats-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .stats-head h2{font-family:var(--font-display);font-size:26px;font-weight:600;margin:0;display:flex;align-items:center;gap:12px}
+  .stats-head h2 img{width:38px;height:38px}
+  .stats-pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--txt-dim);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface)}
+  .stats-pill i{width:8px;height:8px;border-radius:50%;background:var(--txt-faint)}
+  .stats-pill.on i{background:var(--green);box-shadow:0 0 10px var(--green)}
+  .stats-pill.off i{background:var(--red)}
+  .stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 18px 16px}
+  .stat .k{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--txt-faint)}
+  .stat .v{font-family:var(--font-display);font-size:30px;font-weight:600;color:#fff;margin-top:6px;line-height:1.1}
+  .stat .s{font-size:12.5px;color:var(--txt-dim);margin-top:4px}
+  @media(max-width:980px){.stat-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){.stat-grid{grid-template-columns:repeat(2,1fr)}.stat .v{font-size:24px}}
+  @media(prefers-reduced-motion:reduce){
+    .reveal{opacity:1!important;transform:none!important}
+  }
+</style></head><body>
+<div class="ambient"></div>
+<script src="/shared.js"></script>
+<main class="wrap" id="smooth-content">
+  <section class="hero">
+    <div class="mascot" aria-hidden="true"><div class="ring"></div>
+      <span class="orb"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.6 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7 6.3 20.1l1.5-6.5-5-4.4 6.6-.6z" fill="#ffb3d9"/></svg></span><span class="orb o2"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.7 3.7 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.3 0 5.4 3.2 4.2 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" fill="#ff8cc6"/></svg></span>
+      <div class="bob"><img src="/avatar?size=256" alt=""><span class="zz">z</span><span class="zz">z</span><span class="zz">Z</span></div></div>
+    <h1 class="hero-title">Everything your<br><span class="grad">server needs</span><span class="dot">.</span></h1>
+    <p class="hero-sub">The all-in-one Discord bot for moderation, antinuke security, voice channels, and automation — stay keeps your server running smoothly with powerful tools and fully customizable features for communities of any size.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="/invite">
+        <svg class="di" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.02.06.03.09.02 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/></svg>
+        Add stay to your server</a>
+      <a class="btn btn-dark" href="/commands">Explore features →</a>
+    </div>
+    <p class="hero-stats">Powering <b id="s-users">…</b> users across <b id="s-guilds">…</b> communities with <b id="s-cmds">…</b> total commands</p>
+  </section>
+
+  <div class="marquee loading" id="marquee"></div>
+
+
+  <!-- ════ LIVE STATS ════ -->
+  <section class="stats" id="stats">
+    <div class="stats-head">
+      <h2><img src="/avatar?size=128" alt=""><span id="st-name">stay</span> · live stats</h2>
+      <span class="stats-pill" id="st-pill"><i></i><span id="st-state">checking…</span></span>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="k">Servers</div><div class="v" id="st-servers">—</div><div class="s">communities using stay</div></div>
+      <div class="stat"><div class="k">Users</div><div class="v" id="st-users">—</div><div class="s">members across servers</div></div>
+      <div class="stat"><div class="k">Commands</div><div class="v" id="st-cmds">—</div><div class="s" id="st-cats">in every category</div></div>
+      <div class="stat"><div class="k">Ping</div><div class="v" id="st-ping">—</div><div class="s">to Discord</div></div>
+      <div class="stat"><div class="k">Uptime</div><div class="v" id="st-up">—</div><div class="s">since last restart</div></div>
+      <div class="stat"><div class="k">Shards</div><div class="v" id="st-shards">—</div><div class="s">gateway connections</div></div>
+    </div>
+  </section>
+
+  <!-- ════ LIVE SHOWCASE ════ -->
+  <section class="showcase">
+    <div class="show-head reveal">
+      <div class="eyebrow">Live</div>
+      <h2>Watch stay <span class="live">in action</span></h2>
+      <p>No screenshots. These are the bot's real features, running right here on the page.</p>
+    </div>
+
+    <!-- VoiceMaster -->
+    <div class="demo-block flip">
+      <div class="demo-copy reveal">
+        <div class="tag">VoiceMaster</div>
+        <h3>Join to create.<br><span class="m">Own your channel.</span></h3>
+        <p>Drop into one channel and stay spins up a private room you fully control — lock it, hide it, set a limit, rename it, all from one panel.</p>
+        <div class="chips">
+          <span class="chip">,vm setup</span><span class="chip">lock</span><span class="chip">limit</span><span class="chip">rename</span><span class="chip">ghost</span><span class="chip">claim</span>
+        </div>
+      </div>
+      <div class="win reveal d1" id="vm-win">
+        <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div>
+          <div class="ttl"><span>stay · voicemaster</span></div></div>
+        <div class="vm" id="vm">
+          <div class="vm-tree" id="vm-tree">
+            <div class="vm-lbl"><span>Voice Channels</span><span class="plus">+</span></div>
+            <div class="vm-row hash"># panel</div>
+            <div class="vm-row vm-jtc" id="vm-jtc">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>
+              Join to Create</div>
+            <div class="vm-created" id="vm-created">
+              <div class="ch" id="vm-ch">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--peri)" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>
+                <span class="nm" id="vm-name">miskas's channel</span>
+                <span class="timer" id="vm-timer">0:00</span>
+                <span class="badges">
+                  <span class="pill lock" id="vm-pill-lock">🔒 locked</span>
+                  <span class="pill lim" id="vm-pill-lim">2/5</span>
+                </span>
+              </div>
+              <div class="vm-status" id="vm-statusrow">set a channel status</div>
+              <div class="vm-occ"><span class="ava">M</span> miskas</div>
+            </div>
+          </div>
+          <div class="vm-deck">
+            <div class="vm-lbl"><span>Channel Controls</span></div>
+            <div class="deck-grid" id="vm-deck"></div>
+          </div>
+          <div class="vm-joiner" id="vm-joiner">M</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Moderation -->
+    <div class="demo-block">
+      <div class="demo-copy reveal">
+        <div class="tag">Moderation</div>
+        <h3>Run staff commands<br><span class="m">that just work.</span></h3>
+        <p>Ban, mute, jail, purge — stay answers instantly with a clean confirmation, every time. The default prefix is a comma (<b>,</b>) and you can change it per server.</p>
+        <div class="chips">
+          <span class="chip">,ban</span><span class="chip">,mute</span><span class="chip">,jail</span><span class="chip">,purge</span><span class="chip">,warn</span>
+        </div>
+      </div>
+      <div class="win reveal d1" id="mod-win">
+        <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div>
+          <div class="ttl"><span>stay · moderation</span></div></div>
+        <div class="mod">
+          <div class="mod-side">
+            <div class="mod-cat on" data-cat="mod">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m14 7 3 3M5 19l9-9 3 3-9 9H5z"/></svg> Moderation</div>
+            <div class="mod-cat" data-cat="anti">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3 7.5-8 9-5-1.5-8-4.5-8-9V6z"/></svg> Antinuke</div>
+            <div class="mod-cat" data-cat="voice">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Voice</div>
+            <div class="suite">full moderation suite</div>
+            <div class="suite-list" id="mod-suite">
+              <span class="scmd">,ban</span><span class="scmd">,kick</span><span class="scmd">,mute</span>
+              <span class="scmd">,unmute</span><span class="scmd">,jail</span><span class="scmd">,purge</span>
+              <span class="scmd">,warn</span><span class="scmd">,slowmode</span><span class="scmd">,nick</span>
+            </div>
+          </div>
+          <div class="mod-chat">
+            <div class="mod-chead"># staff-chat</div>
+            <div class="mod-stream" id="mod-stream"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Antinuke -->
+    <div class="demo-block flip">
+      <div class="demo-copy reveal">
+        <div class="tag">Antinuke</div>
+        <h3>Threats reversed<br><span class="m">before you blink.</span></h3>
+        <p>Mass deletes, role grabs, raid bans — stay catches them, undoes the damage, and quarantines the source automatically.</p>
+        <div class="chips">
+          <span class="chip">auto-revert</span><span class="chip">quarantine</span><span class="chip">whitelist</span>
+        </div>
+      </div>
+      <div class="win reveal d1" id="an-win">
+        <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div>
+          <div class="ttl"><span class="live-dot"></span><span>stay · antinuke · live</span></div></div>
+        <div class="an"><div class="an-feed" id="an-feed"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feat-eyebrow">Features</div>
+    <div class="feat-h"><span class="b">Immerse</span><span class="slash">/</span><span class="m">into stay</span></div>
+    <div class="feat-grid" id="featgrid"></div>
+  </section>
+
+  <section class="closing">
+    <div class="ce">get started</div>
+    <h2>check out the commands<br><span class="m">and add stay to your server</span></h2>
+    <div class="hero-cta" style="justify-content:center">
+      <a class="btn btn-primary" href="/invite" style="font-family:var(--font-display)">Add stay to your server</a>
+      <a class="btn btn-dark" href="/commands" style="font-family:var(--font-display)">View Commands →</a>
+    </div>
+  </section>
+</main>
+
+<script>
+mountChrome('home');
+
+const RMOTION = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// compact number formatter for the stats line (e.g. 14.4K, 1.2M)
+function fmtK(n){ n=+n||0;
+  if(n>=1e6) return (n/1e6).toFixed(1).replace(/\.0$/,'')+'M';
+  if(n>=1e3) return (n/1e3).toFixed(1).replace(/\.0$/,'')+'K';
+  return String(n); }
+
+// ── scroll reveal ──
+(function(){
+  const els=document.querySelectorAll('.reveal');
+  if(RMOTION){els.forEach(e=>e.classList.add('in'));return;}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}
+  }),{threshold:.18,rootMargin:'0px 0px -8% 0px'});
+  els.forEach(e=>io.observe(e));
+})();
+
+/* small loop controller: runs a timeline of {at,do}, restarts, pauses offscreen */
+function makeLoop(rootEl, steps, period){
+  let timers=[], running=false;
+  function schedule(){
+    timers=steps.map(s=>setTimeout(s.do,s.at));
+    timers.push(setTimeout(()=>{ if(running){ clearAll(false); schedule(); } },period));
+  }
+  function clearAll(stop){ timers.forEach(clearTimeout); timers=[]; if(stop)running=false; }
+  function start(){ if(running)return; running=true; schedule(); }
+  function stop(){ clearAll(true); }
+  if(RMOTION){ steps.forEach(s=>s.do()); return; }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    e.isIntersecting?start():stop();
+  }),{threshold:.35});
+  io.observe(rootEl);
+}
+
+// ════ VoiceMaster demo ════
+(function(){
+  const win=document.getElementById('vm-win');
+  const jtc=document.getElementById('vm-jtc');
+  const created=document.getElementById('vm-created');
+  const ch=document.getElementById('vm-ch');
+  const name=document.getElementById('vm-name');
+  const timerEl=document.getElementById('vm-timer');
+  const statusRow=document.getElementById('vm-statusrow');
+  const joiner=document.getElementById('vm-joiner');
+  const deck=document.getElementById('vm-deck');
+  const pillLock=document.getElementById('vm-pill-lock');
+  const pillLim=document.getElementById('vm-pill-lim');
+
+  const ICONS={
+    lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    hide:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><path d="M2 2l20 20" stroke-width="2"/>',
+    reveal:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    limit:'<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 11l2 2 4-4"/>',
+    rename:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    claim:'<path d="M5 16 3 5l5.5 4L12 4l3.5 5L21 5l-2 11zM5 20h14"/>'
+  };
+  const BTNS=[
+    ['lock','Lock'],['hide','Ghost'],['limit','Limit'],
+    ['rename','Rename'],['reveal','Unlock'],['claim','Claim']
+  ];
+  deck.innerHTML=BTNS.map(([k,l])=>`<div class="deck-btn" data-k="${k}">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${ICONS[k]}</svg>
+    <span>${l}</span></div>`).join('');
+  const btn=k=>deck.querySelector(`[data-k="${k}"]`);
+
+  let timerInt=null,secs=0;
+  function startTimer(){ secs=0; timerEl.textContent='0:00';
+    timerInt=setInterval(()=>{secs++;timerEl.textContent='0:'+String(secs).padStart(2,'0');},1000); }
+  function stopTimer(){ clearInterval(timerInt); }
+
+  function fire(k){ const b=btn(k); if(!b)return; b.classList.add('fire');
+    setTimeout(()=>{b.classList.remove('fire');b.classList.add('done');},650); }
+
+  function reset(){
+    stopTimer();
+    created.classList.remove('on'); jtc.classList.remove('hot');
+    ch.classList.remove('dim');
+    pillLock.classList.remove('on'); pillLim.classList.remove('on');
+    name.textContent="miskas's channel"; statusRow.textContent='set a channel status';
+    deck.querySelectorAll('.deck-btn').forEach(b=>b.classList.remove('fire','done'));
+    joiner.style.transition='none'; joiner.style.opacity='0';
+    joiner.style.left='18px'; joiner.style.top='248px';
+  }
+
+  function typeName(text){
+    name.textContent='▌'; let i=0;
+    const tk=()=>{ if(i<=text.length){name.textContent=text.slice(0,i)+'▌';i++;setTimeout(tk,55);}
+      else name.textContent=text; };
+    tk();
+  }
+
+  reset();
+  const steps=[
+    {at:300, do:()=>{ // joiner rises into JTC
+      joiner.style.opacity='1'; joiner.style.transition='all .9s cubic-bezier(.3,.8,.3,1)';
+      jtc.classList.add('hot');
+      requestAnimationFrame(()=>{ joiner.style.top='70px'; joiner.style.left='30px'; });
+    }},
+    {at:1250, do:()=>{ joiner.style.opacity='0'; created.classList.add('on'); startTimer(); }},
+    {at:2300, do:()=>{ fire('lock'); setTimeout(()=>pillLock.classList.add('on'),350); }},
+    {at:3400, do:()=>{ fire('limit'); setTimeout(()=>pillLim.classList.add('on'),350); }},
+    {at:4600, do:()=>{ fire('rename'); setTimeout(()=>typeName('late night vc'),300);
+      statusRow.textContent='🎧 vibing'; }},
+    {at:6100, do:()=>{ fire('hide'); setTimeout(()=>ch.classList.add('dim'),350); }},
+    {at:7400, do:()=>{ fire('reveal'); setTimeout(()=>{ch.classList.remove('dim');pillLock.classList.remove('on');},350); }},
+    {at:8700, do:()=>{ created.classList.remove('on'); jtc.classList.remove('hot'); stopTimer(); }}
+  ];
+  makeLoop(win, steps, 9800);
+})();
+
+// ════ Moderation chat demo ════
+(function(){
+  const win=document.getElementById('mod-win');
+  const stream=document.getElementById('mod-stream');
+  const LOGO='/avatar';
+  const now=()=>{const d=new Date();let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');
+    const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${m} ${ap}`;};
+
+  const CMDS=[
+    {cmd:',ban @raider mass mention', ico:'🔨', embed:'<span class="mention">@raider</span> has been <b>banned</b> · mass mention'},
+    {cmd:',mute @spammer 10m', ico:'🔇', embed:'<span class="mention">@spammer</span> muted for <b>10m</b>'},
+    {cmd:',purge 50', ico:'🧹', embed:'Cleared <b>50 messages</b> in #general'},
+    {cmd:',jail @alt evading', ico:'🔒', embed:'<span class="mention">@alt</span> sent to <b>jail</b> · evading'}
+  ];
+  let idx=0;
+
+  function userMsg(){
+    const el=document.createElement('div'); el.className='msg';
+    el.innerHTML=`<div class="av user">M</div><div class="body">
+      <div class="who"><b>miskas</b><time>${now()}</time></div>
+      <div class="txt"><span class="cmd" data-type="1"></span><span class="caret"></span></div></div>`;
+    stream.appendChild(el); trim(); return el;
+  }
+  function typeInto(el,text,done){
+    let i=0; const t=el.querySelector('[data-type]');
+    const tk=()=>{ if(i<=text.length){t.textContent=text.slice(0,i);i++;setTimeout(tk,42);}
+      else { const c=el.querySelector('.caret'); if(c)c.remove(); done&&done(); } };
+    tk();
+  }
+  function botMsg(c){
+    const el=document.createElement('div'); el.className='msg';
+    el.innerHTML=`<div class="av bot"><img src="${LOGO}" alt=""></div><div class="body">
+      <div class="who"><b>stay</b><span class="app">APP</span><time>${now()}</time></div>
+      <div class="embed"><span class="ico">${c.ico}</span><span>${c.embed}</span></div></div>`;
+    stream.appendChild(el); trim();
+  }
+  function trim(){ while(stream.children.length>4) stream.removeChild(stream.firstChild); }
+
+  function cycle(){
+    const c=CMDS[idx%CMDS.length]; idx++;
+    const u=userMsg();
+    typeInto(u,c.cmd,()=>{ setTimeout(()=>botMsg(c),500); });
+  }
+  if(RMOTION){ const c=CMDS[0]; const u=userMsg(); const cr=u.querySelector('.caret'); if(cr)cr.remove();
+    u.querySelector('[data-type]').textContent=c.cmd; botMsg(c); return; }
+
+  let int=null;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){ if(!int){ cycle(); int=setInterval(cycle,3600); } }
+    else { clearInterval(int); int=null; }
+  }),{threshold:.35});
+  io.observe(win);
+})();
+
+// ════ Antinuke live feed ════
+(function(){
+  const win=document.getElementById('an-win');
+  const feed=document.getElementById('an-feed');
+  const ROWS=[
+    {k:'warn',ic:'⚠',t:'+0.0s',ms:'Mass channel delete detected · <span class="u">@compromised</span>',tag:['threat','threat']},
+    {k:'act', ic:'↺',t:'+0.3s',ms:'Reverting changes — restoring <b>6 channels</b>',tag:null},
+    {k:'ok',  ic:'✓',t:'+0.4s',ms:'All channels restored · structure intact',tag:['fixed','reverted']},
+    {k:'act', ic:'⛔',t:'+0.5s',ms:'<span class="u">@compromised</span> stripped of roles · quarantined',tag:null},
+    {k:'ok',  ic:'✓',t:'+0.6s',ms:'Server secured · owner notified',tag:['fixed','secured']}
+  ];
+  let i=0;
+  function addRow(){
+    const r=ROWS[i%ROWS.length];
+    const el=document.createElement('div'); el.className='an-row';
+    el.innerHTML=`<span class="t">${r.t}</span>
+      <span class="ic ${r.k}">${r.ic}</span>
+      <span class="ms">${r.ms}</span>
+      ${r.tag?`<span class="tagx ${r.tag[0]}">${r.tag[1]}</span>`:'<span></span>'}`;
+    feed.appendChild(el);
+    if(feed.children.length>5) feed.removeChild(feed.firstChild);
+    i++;
+    if(i%ROWS.length===0) setTimeout(()=>{ feed.innerHTML=''; },1400);
+  }
+  if(RMOTION){ ROWS.forEach(()=>addRow()); return; }
+  let int=null;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){ if(!int){ addRow(); int=setInterval(addRow,1150); } }
+    else { clearInterval(int); int=null; }
+  }),{threshold:.35});
+  io.observe(win);
+})();
+
+// ── features grid ──
+const FEATURES=[
+  ['Moderation','Bans, mutes, jails, purges and channel locks — keep your server secure with fast, reversible tools.','shield'],
+  ['Antinuke','Advanced security that detects and reverses raids, mass bans, and unauthorized changes automatically.','lock'],
+  ['VoiceMaster','Dynamic join-to-create voice channels with full control over permissions, visibility and access.','mic'],
+  ['Customize','Make stay yours — welcome, boost and goodbye messages, a visual embed builder, and a per-server bot avatar, banner and bio.','brush'],
+  ['Economy & Activity','Coins, daily rewards, a role shop, slots and blackjack — plus message and VC leaderboards.','trophy'],
+  ['Tickets','A button-panel ticket system with custom buttons, support roles and channel transcripts.','ticket']
+];
+const FI={
+  shield:'<path d="M12 3l8 3v6c0 4.5-3 7.5-8 9-5-1.5-8-4.5-8-9V6z"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  brush:'<path d="M3 21c3 0 5-2 5-5l9-9-4-4-9 9c-3 0-5 2-5 5z"/>',
+  trophy:'<path d="M6 4h12v4a6 6 0 0 1-12 0zM4 6H2a2 2 0 0 0 4 0M20 6h2a2 2 0 0 1-4 0M9 18h6M12 14v4M8 21h8"/>',
+  ticket:'<path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2H5a2 2 0 0 1-2-2 2 2 0 0 0 0-4z"/>'
+};
+document.getElementById('featgrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
+  <div class="feat-card" data-i="${i}">
+    <span class="num">${String(i+1).padStart(2,'0')}</span>
+    <div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${FI[ic]}</svg></div>
+    <h3>${t}</h3><p>${d}</p>
+    <a class="more" href="/commands">Learn more →</a>
+  </div>`).join('');
+const fio=new IntersectionObserver((es)=>es.forEach(e=>{
+  if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),(+e.target.dataset.i%3)*90);fio.unobserve(e.target);}
+}),{threshold:.2});
+document.querySelectorAll('.feat-card').forEach(c=>fio.observe(c));
+
+
+// ── live stats panel (refreshes every 30s) ──
+(function(){
+  const $=id=>document.getElementById(id);
+  const dur=ms=>{ if(ms==null) return '—'; const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+    return d?d+'d '+h+'h':h?h+'h '+m+'m':m+'m'; };
+  let first=true;
+  async function load(){
+    let s; try{ s=await (await fetch('/api/stats',{cache:'no-store'})).json(); }catch{ s=null; }
+    const pill=$('st-pill');
+    if(!s||s.servers==null){ pill.className='stats-pill off'; $('st-state').textContent='offline'; }
+    else { pill.className='stats-pill on'; $('st-state').textContent='online'; }
+    if(!s) return;
+    if(s.name) $('st-name').textContent=s.name;
+    const set=(id,v,f)=>{ if(v==null) return; first?countUp($(id),v,{format:f||fmt,delay:300}):($(id).textContent=(f||fmt)(v)); };
+    set('st-servers',s.servers); set('st-users',s.users); set('st-cmds',s.commands,n=>fmt(n));
+    if(s.categories) $('st-cats').textContent='across '+s.categories+' categories';
+    if(s.latency!=null) $('st-ping').textContent=s.latency+'ms';
+    $('st-up').textContent=dur(s.uptime);
+    if(s.uptime==null) $('st-up').nextElementSibling.textContent='needs the bot bridge';
+    if(s.shards!=null) $('st-shards').textContent=s.shards;
+    first=false;
+  }
+  load(); setInterval(load,30000);
+})();
+
+// ── hero stats line + server marquee ──
+(async()=>{
+  // users + communities (servers API preferred, status as fallback)
+  let users=null, guilds=null;
+  try{ const d=await (await fetch('/api/servers')).json();
+    if(d.totalUsers)users=d.totalUsers; if(d.totalGuilds)guilds=d.totalGuilds; }catch{}
+  if(users==null||guilds==null){
+    try{ const s=await (await fetch('/api/status')).json(); const sh=s.shards&&s.shards[0];
+      if(sh){ if(users==null)users=sh.users; if(guilds==null)guilds=sh.servers; } }catch{}
+  }
+  if(users!=null) countUp(document.getElementById('s-users'), users, {format:fmtK, delay:750});
+  if(guilds!=null) countUp(document.getElementById('s-guilds'), guilds, {format:fmt, delay:750});
+})();
+
+(async()=>{
+  // total command count
+  try{
+    const cats=await (await fetch('/commands.json')).json();
+    const isCmd=l=>/^[a-z0-9]/.test(l);
+    const total=cats.reduce((n,c)=>n+(c.cmds||[]).filter(isCmd).length,0);
+    if(total) countUp(document.getElementById('s-cmds'), total, {format:n=>fmt(n)+'+', delay:750});
+  }catch{}
+})();
+
+(async()=>{
+  const m=document.getElementById('marquee');
+  try{
+    const d=await (await fetch('/api/servers')).json();
+    const list=d.servers||[];
+    if(!list.length){m.remove();return;}
+    const card=s=>`<div class="srv">
+      ${s.icon?`<img class="ava" src="${s.icon}" alt="" loading="lazy">`
+              :`<div class="ava">${(s.name||'?').trim().charAt(0).toUpperCase()}</div>`}
+      <div><div class="nm">${s.name}</div><div class="mc">${fmt(s.members)} members</div></div></div>`;
+    const row=list.map(card).join('');
+    m.classList.remove('loading');
+    m.innerHTML=`<div class="marquee-track">${row}${row}</div>`;
+    const dur=Math.max(22,Math.round(list.length*2.4));
+    m.querySelector('.marquee-track').style.animationDuration=dur+'s';
+  }catch(e){ m.remove(); }
+})();
+</script>
+</body></html>

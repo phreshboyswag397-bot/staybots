@@ -1,0 +1,226 @@
+/* ============================================================
+   stay — design system (sleepy pink)
+   Display: Fredoka (rounded)  ·  Body: Nunito  ·  Mono: JetBrains Mono
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{
+  --bg:#12060e;
+  --surface:rgba(36,12,28,.8);
+  --surface-2:#2a0f22;
+  --surface-3:#341329;
+  --line:rgba(255,182,219,.10);
+  --line-2:rgba(255,182,219,.18);
+  --txt:#fff4fa;
+  --txt-dim:#d6a9c2;
+  --txt-faint:#9a6c86;
+  --peri:#ff8cc6;
+  --peri-bright:#ffc2e1;
+  --peri-deep:#c4568f;
+  --pink:#ff8cc6;
+  --pink-2:#ff5fa8;
+  --blush:#ffd1e8;
+  --plum:#4a1838;
+  --grad:linear-gradient(135deg,#ffc2e1 0%,#ff8cc6 45%,#ff5fa8 100%);
+  --glow:0 10px 40px -12px rgba(255,111,175,.55);
+  --blurple:#5865F2;
+  --green:#6ee7a8;
+  --amber:#ffcf7a;
+  --red:#ff6b8f;
+  --r:16px;
+  --r-lg:22px;
+  --maxw:1180px;
+  --ease:cubic-bezier(.22,.8,.24,1);
+  --font-display:'Fredoka',sans-serif;
+  --font-body:'Nunito',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--font-body);font-size:16px;font-weight:600;
+  line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:700;letter-spacing:-.01em;line-height:1.15}
+::selection{background:var(--pink);color:#2a0a1f}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+/* ambient backdrop — faint neutral glow behind the waves */
+.ambient{position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(720px 480px at 50% -8%, rgba(255,255,255,.06), transparent 72%),
+    radial-gradient(560px 420px at 50% 108%, rgba(255,255,255,.05), transparent 70%);}
+
+/* ── floating nav ── */
+header.nav{position:sticky;top:0;z-index:50;padding:14px 0}
+.nav-bar{display:flex;align-items:center;gap:18px;max-width:1240px;margin:0 auto;
+  padding:9px 9px 9px 18px;background:rgba(12,12,16,.7);backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 30px -16px rgba(0,0,0,.8)}
+.brand{display:flex;align-items:center;gap:9px;color:#fff;flex:0 0 auto}
+.brand .logo{display:grid;place-items:center}
+.brand .logo img{display:block}
+.brand .word{font-family:var(--font-display);font-weight:700;font-size:19px;letter-spacing:-.01em}
+.nav-pill{margin:0 auto;display:flex;gap:2px}
+.nav-pill a{display:inline-flex;align-items:center;gap:7px;font-size:14.5px;color:var(--txt-dim);
+  padding:8px 15px;border-radius:999px;transition:.16s;font-weight:600;white-space:nowrap}
+.nav-pill a svg{flex:0 0 auto;opacity:.85}
+.nav-pill a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.nav-pill a.active{color:#0a0a0c;background:#fff;font-weight:700}
+.nav-pill a.active svg{opacity:1}
+.nav-support{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line-2);color:#fff;font-weight:700;font-size:14px;
+  padding:10px 18px;border-radius:999px;transition:.16s}
+.nav-support:hover{transform:translateY(-1px);background:rgba(255,255,255,.1)}
+.nav-toggle{display:none;background:none;border:1px solid var(--line);color:#fff;
+  width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:17px;flex:0 0 auto}
+
+/* ── shared ── */
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--txt-faint);font-weight:500;display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:'';width:22px;height:1px;background:var(--peri-deep)}
+.eyebrow.dim{color:var(--txt-faint)}
+.page-head{padding:54px 0 34px;text-align:center}
+.page-head .eyebrow{justify-content:center}
+.page-head h1{font-family:var(--font-display);font-size:clamp(36px,5.4vw,62px);font-weight:700;
+  letter-spacing:-.02em;line-height:1.02;margin:16px 0 12px}
+.page-head p{color:var(--txt-dim);max-width:560px;font-size:16px;font-weight:600;
+  font-family:var(--font-body);line-height:1.6;margin:0 auto}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-display);font-weight:600;
+  font-size:15px;padding:14px 24px;border-radius:999px;cursor:pointer;border:1px solid transparent;transition:.18s}
+.btn-dark{background:rgba(255,255,255,.04);border-color:var(--line-2);color:#fff}
+.btn-dark:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
+.btn-primary{background:#fff;color:#0a0a0c}
+.btn-primary:hover{background:#ece9f8;transform:translateY(-1px);
+  box-shadow:0 12px 30px -12px rgba(255,255,255,.35)}
+.btn-primary .di{color:#18181c}
+.btn .di{color:var(--peri)}
+.btn-dark:hover .di{color:var(--peri-bright)}
+
+footer.ft{border-top:1px solid var(--line);margin-top:80px;padding:32px 0}
+.ft-inner{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.ft-left{display:flex;align-items:center;gap:11px;color:var(--txt-faint);font-size:14px}
+.ft-left .logo img{display:block;opacity:.8}
+.ft-links{display:flex;gap:24px;font-size:14px;color:var(--txt-dim)}
+.ft-links a:hover{color:#fff}
+
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+.skel{background:linear-gradient(90deg,var(--surface) 0,var(--surface-2) 40%,var(--surface) 80%);
+  background-size:600px 100%;animation:shimmer 1.3s infinite;border-radius:10px}
+
+@media(max-width:880px){
+  .nav-pill{display:none}
+  .nav-pill.open{display:flex;position:absolute;top:70px;left:14px;right:14px;flex-direction:column;
+    background:#0c0c10;border:1px solid var(--line);border-radius:16px;padding:10px;gap:4px;margin:0}
+  .nav-pill.open a{padding:12px 16px}
+  .nav-support{display:none}.nav-toggle{display:block;margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){.marquee-track{animation:none!important}}
+
+/* ── typewriter caret ── */
+.tw-typing::after{content:'';display:inline-block;width:.6ch;height:1.05em;
+  margin-left:2px;vertical-align:-2px;background:currentColor;opacity:.85;
+  animation:tw-blink 1s steps(1) infinite}
+@keyframes tw-blink{50%{opacity:0}}
+
+/* ── prevent accidental text selection / caret when clicking around UI ──
+   inputs & textareas stay selectable; everything else is non-selectable. */
+body{-webkit-user-select:none;-moz-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent}
+input,textarea,[contenteditable],.selectable,.selectable *{
+  -webkit-user-select:text;-moz-user-select:text;user-select:text}
+button,a,.btn,[role=button]{-webkit-user-select:none;user-select:none}
+
+/* bot avatar (live from Discord) is always round */
+img[src^="/avatar"]{border-radius:50%;object-fit:cover}
+
+
+/* ============================================================
+   SLEEPY PINK THEME — layered on top of the base styles
+   ============================================================ */
+html{scroll-behavior:auto}           /* smooth wheel scrolling handled in shared.js */
+html.no-smooth{scroll-behavior:smooth}
+body{background:var(--bg)}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#12060e}
+::-webkit-scrollbar-thumb{background:linear-gradient(#ff8cc6,#a8396f);border-radius:10px;border:2px solid #12060e}
+
+.ambient{background:
+  radial-gradient(800px 520px at 50% -10%, rgba(255,140,198,.16), transparent 70%),
+  radial-gradient(600px 460px at 100% 60%, rgba(255,95,168,.08), transparent 70%),
+  radial-gradient(600px 460px at 0% 90%, rgba(255,194,225,.07), transparent 70%)}
+
+/* gradient text helper */
+.pink-text,.hero-title .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent}
+
+/* nav */
+.nav-bar{background:rgba(30,9,23,.62);border-color:var(--line-2);
+  box-shadow:0 10px 40px -18px rgba(255,95,168,.35), inset 0 1px 0 rgba(255,220,238,.06)}
+.brand .logo img{box-shadow:0 0 0 2px rgba(255,140,198,.35),0 0 18px rgba(255,140,198,.35);transition:transform .5s var(--ease)}
+.brand:hover .logo img{transform:rotate(-10deg) scale(1.08)}
+.nav-pill a{position:relative;transition:color .25s,background .25s}
+.nav-pill a:hover{color:#fff;background:rgba(255,140,198,.10)}
+.nav-pill a.active{color:#2a0a1f;background:var(--grad);box-shadow:0 6px 20px -8px rgba(255,95,168,.8)}
+.nav-support{background:rgba(255,140,198,.10);border-color:rgba(255,140,198,.3)}
+.nav-support:hover{background:rgba(255,140,198,.2);box-shadow:var(--glow)}
+@media(max-width:880px){.nav-pill.open{background:#1e0917;border-color:var(--line-2)}}
+
+/* buttons */
+.btn{position:relative;overflow:hidden;isolation:isolate;transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .25s,border-color .25s}
+.btn-primary{background:var(--grad);color:#2a0a1f;box-shadow:0 10px 30px -14px rgba(255,95,168,.9)}
+.btn-primary .di{color:#2a0a1f}
+.btn-primary:hover{background:var(--grad);transform:translateY(-3px) scale(1.02);box-shadow:0 18px 40px -14px rgba(255,95,168,.95)}
+.btn-dark{background:rgba(255,140,198,.06);border-color:var(--line-2)}
+.btn-dark:hover{background:rgba(255,140,198,.12);border-color:rgba(255,140,198,.45);transform:translateY(-3px)}
+.btn::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);
+  transform:translateX(-120%);transition:transform .8s var(--ease)}
+.btn:hover::after{transform:translateX(120%)}
+.btn:active{transform:translateY(-1px) scale(.98)}
+
+/* cards: lift + cursor spotlight (--mx/--my set by shared.js) */
+.card,.stat,.feat-card,.win,.card-cmd,.entry,.srv-card,.gcard,.guide,.dcard{
+  transition:transform .45s var(--ease),border-color .3s,box-shadow .45s var(--ease)}
+.glowable:hover{border-color:rgba(255,140,198,.38)!important;transform:translateY(-4px);
+  box-shadow:0 22px 50px -26px rgba(255,95,168,.6);
+  background-image:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(255,140,198,.13),transparent 65%)}
+
+/* footer */
+footer.ft{border-top-color:var(--line-2);background:linear-gradient(180deg,transparent,rgba(255,95,168,.04))}
+.ft-links a{transition:color .2s}
+.ft-links a:hover{color:var(--pink)}
+
+/* scroll reveal (any page) */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ── dreamy floating layer ── */
+#dream{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#dream .f{position:absolute;bottom:-60px;will-change:transform,opacity;opacity:0;
+  animation:dream-rise var(--d,22s) linear var(--delay,0s) infinite}
+#dream .f svg{display:block;width:100%;height:100%;animation:dream-sway var(--s,5s) ease-in-out infinite alternate}
+#dream .z{font-family:var(--font-display);font-weight:700;color:var(--blush);
+  text-shadow:0 0 12px rgba(255,140,198,.7);line-height:1}
+#dream .z span{display:block;animation:dream-sway var(--s,5s) ease-in-out infinite alternate}
+@keyframes dream-rise{
+  0%{transform:translateY(0) rotate(0);opacity:0}
+  10%{opacity:var(--o,.5)}
+  85%{opacity:var(--o,.5)}
+  100%{transform:translateY(calc(-100vh - 120px)) rotate(var(--r,20deg));opacity:0}}
+@keyframes dream-sway{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+#dream .tw{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffd6ea;
+  box-shadow:0 0 8px 2px rgba(255,170,215,.6);animation:twinkle var(--d,4s) ease-in-out var(--delay,0s) infinite}
+@keyframes twinkle{0%,100%{opacity:.1;transform:scale(.6)}50%{opacity:.9;transform:scale(1.2)}}
+
+/* little sparkle burst on click */
+.spark{position:fixed;pointer-events:none;z-index:9998;width:14px;height:14px;margin:-7px 0 0 -7px;
+  animation:spark .7s var(--ease) forwards}
+@keyframes spark{0%{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}
+  100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1) rotate(160deg)}}
+
+@media(prefers-reduced-motion:reduce){
+  #dream{display:none}.rv{opacity:1;transform:none}
+  .glowable:hover,.btn:hover{transform:none}
+}
+
+.win{transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+.win:hover{transform:translateY(-6px) rotate(-.3deg)}
