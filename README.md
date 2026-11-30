@@ -7,7 +7,7 @@ and the live stats, the invite link and the dashboard login are handlers in `fun
 public/       every page, styles, images, commands.json, docs-config.json, changelogs.json
 functions/    /api/stats, /api/status, /api/servers, /avatar, /invite, /support, /auth/*, ...
 bot-stats-endpoint.js   optional bridge to paste into the bot (uptime + exact ping)
-``` 
+```
 
 ## Deploy (GitHub → Cloudflare Worker)
 This repo is a **Cloudflare Worker** (`worker.js`) that serves `public/` as static assets and handles

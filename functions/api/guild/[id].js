@@ -1,11 +1,12 @@
-import { json, userManages, bridgeBase, bridgeHeaders } from '../../_lib.js';
-// Live snapshot of one server — needs the bot bridge reachable at BOT_STATS_URL.
+import { json, userManages } from '../../_lib.js';
+// One server's snapshot + recent activity, from the data the bot pushes every 2 minutes.
 export async function onRequestGet({ request, env, params }) {
   if (!(await userManages(request, env, params.id))) return json({ error: 'forbidden' }, { status: 403 });
-  if (!env.BOT_STATS_URL) return json({ error: 'bot bridge not configured' }, { status: 503 });
-  try {
-    const r = await fetch(bridgeBase(env) + '/guild/' + params.id, { headers: bridgeHeaders(env) });
-    if (!r.ok) return json({ error: 'bot offline or not in server' }, { status: r.status });
-    return json(await r.json());
-  } catch { return json({ error: 'bot bridge unreachable' }, { status: 502 }); }
+  if (!env.STATS_KV) return json({ error: 'Stats storage is not set up yet.' }, { status: 503 });
+  const s = await env.STATS_KV.get('stats', 'json');
+  if (!s || !s.guilds) return json({ error: 'The bot has not sent any server data yet.' }, { status: 503 });
+  const g = s.guilds[params.id];
+  if (!g) return json({ error: 'stay is not in this server yet.' }, { status: 404 });
+  const { recent, ...guild } = g;
+  return json({ guild, recent: recent || [], updatedAt: s.receivedAt, stale: Date.now() - (s.receivedAt || 0) > 6 * 60000 });
 }
