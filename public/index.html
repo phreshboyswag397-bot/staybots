@@ -750,14 +750,11 @@ document.querySelectorAll('.feat-card').forEach(c=>fio.observe(c));
 
 // ── hero stats line + server marquee ──
 (async()=>{
-  // users + communities (servers API preferred, status as fallback)
+  // users + communities — same source as the live stats cards and status page
+  // (the bot's own numbers when it's online, Discord's API otherwise)
   let users=null, guilds=null;
-  try{ const d=await (await fetch('/api/servers')).json();
-    if(d.totalUsers)users=d.totalUsers; if(d.totalGuilds)guilds=d.totalGuilds; }catch{}
-  if(users==null||guilds==null){
-    try{ const s=await (await fetch('/api/status')).json(); const sh=s.shards&&s.shards[0];
-      if(sh){ if(users==null)users=sh.users; if(guilds==null)guilds=sh.servers; } }catch{}
-  }
+  try{ const s=await (await fetch('/api/stats')).json();
+    if(s.users!=null)users=s.users; if(s.servers!=null)guilds=s.servers; }catch{}
   if(users!=null) countUp(document.getElementById('s-users'), users, {format:fmtK, delay:750});
   if(guilds!=null) countUp(document.getElementById('s-guilds'), guilds, {format:fmt, delay:750});
 })();
