@@ -1,6 +1,7 @@
 // Cloudflare Worker entry: routes dynamic paths to the handlers in functions/,
 // everything else is served from public/ by the static-assets binding.
 import * as stats from './functions/api/stats.js';
+import * as push from './functions/api/push.js';
 import * as servers from './functions/api/servers.js';
 import * as status from './functions/api/status.js';
 import * as bot from './functions/api/bot.js';
@@ -20,6 +21,7 @@ import * as dashboardId from './functions/dashboard/[id].js';
 
 const ROUTES = [
   [/^\/api\/stats\/?$/, stats],
+  [/^\/api\/push\/?$/, push],
   [/^\/api\/servers\/?$/, servers],
   [/^\/api\/status\/?$/, status],
   [/^\/api\/bot\/?$/, bot],
@@ -43,10 +45,10 @@ export default {
     const { pathname } = new URL(request.url);
     for (const [re, mod] of ROUTES) {
       const m = pathname.match(re);
-      if (m && mod.onRequestGet) {
-        if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
-        return mod.onRequestGet({ request, env, params: m.groups || {}, waitUntil: ctx.waitUntil.bind(ctx) });
-      }
+      if (!m) continue;
+      const handler = request.method === 'POST' ? mod.onRequestPost : (request.method === 'GET' || request.method === 'HEAD') ? mod.onRequestGet : null;
+      if (!handler) return new Response('Method not allowed', { status: 405 });
+      return handler({ request, env, params: m.groups || {}, waitUntil: ctx.waitUntil.bind(ctx) });
     }
     return env.ASSETS.fetch(request);
   },
