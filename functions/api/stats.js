@@ -14,6 +14,7 @@ export async function onRequestGet({ request, env }) {
     const s = await botStats(env);
     Object.assign(out, { servers: s.totalGuilds ?? null, users: s.totalUsers ?? null, latency: s.avgLatency,
       uptime: s.uptime, shards: (s.shards || []).length || 1, online: !!s.operational, source: 'gateway' });
+    if (s.commands) out.commands = s.commands;
   } catch {}
   if (out.servers == null) {
     try {

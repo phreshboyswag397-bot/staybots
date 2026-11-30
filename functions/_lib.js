@@ -95,9 +95,16 @@ export function getServers(env) {
   });
 }
 
-// ── bot bridge (optional, must be reachable from the internet) ──
+// ── live stats from the bot ────────────────────────────────
+// The bot POSTs its stats to /api/push every ~2 min; they're stored in the
+// STATS_KV namespace. Falls back to BOT_STATS_URL (a reachable bridge) if set.
 export async function botStats(env) {
-  if (!env.BOT_STATS_URL) throw Object.assign(new Error('BOT_STATS_URL not set'), { diag: { stage: 'config' } });
+  if (env.STATS_KV) {
+    const s = await env.STATS_KV.get('stats', 'json');
+    if (s && Date.now() - (s.receivedAt || 0) < 6 * 60000) return s;
+    if (!env.BOT_STATS_URL) throw Object.assign(new Error(s ? 'bot stats are stale (bot offline?)' : 'bot has not pushed stats yet'), { diag: { stage: 'push' } });
+  }
+  if (!env.BOT_STATS_URL) throw Object.assign(new Error('no bot stats configured'), { diag: { stage: 'config' } });
   const headers = env.STATS_SECRET ? { 'x-stats-secret': env.STATS_SECRET } : {};
   let res;
   try { res = await fetch(env.BOT_STATS_URL, { headers, signal: AbortSignal.timeout(6000) }); }
