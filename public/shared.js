@@ -236,74 +236,140 @@ function mountFluid(){
 
 
 // ============================================================
-//  sleepy pink extras: floating z's / stars / hearts, smooth wheel
-//  scrolling, cursor spotlight on cards, scroll reveal, click sparkles
+//  sleepy pink extras: one shared animation clock, floating z's /
+//  stars / hearts, drifting clouds, shooting stars, a dozing mode
+//  when the page sits idle, eased wheel scrolling, soft 3D tilt +
+//  spotlight on cards, magnetic buttons, scroll reveals, click sparkles
 // ============================================================
 const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
 const SVG_STAR  = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.6 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7 6.3 20.1l1.5-6.5-5-4.4 6.6-.6z" fill="#ffb3d9" stroke="#fff0f7" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 const SVG_HEART = '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.7 3.7 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.3 0 5.4 3.2 4.2 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" fill="#ff8cc6" stroke="#ffe3f1" stroke-width="1.2"/></svg>';
 const SVG_SPARK = '<svg viewBox="0 0 24 24"><path d="M12 1c.6 5.6 2.4 8.8 10 11-7.6 2.2-9.4 5.4-10 11-.6-5.6-2.4-8.8-10-11 7.6-2.2 9.4-5.4 10-11z" fill="#ffd6ea"/></svg>';
+const SVG_MOON  = '<svg viewBox="0 0 24 24"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" fill="#ffd6ea"/></svg>';
 
+// ── one animation clock ───────────────────────────────────────
+// Every moving thing hooks in here, so the page runs a single
+// requestAnimationFrame loop that sleeps when nothing is moving.
+const _TICK = new Set();
+let _tickOn = false, _tickLast = 0;
+function onTick(fn){
+  _TICK.add(fn);
+  if(!_tickOn){ _tickOn = true; _tickLast = performance.now(); requestAnimationFrame(_tickLoop); }
+  return () => _TICK.delete(fn);
+}
+function _tickLoop(now){
+  const dt = Math.min(0.05, Math.max(0, (now - _tickLast) / 1000)); _tickLast = now;
+  for(const fn of _TICK){ if(fn(dt, now) === false) _TICK.delete(fn); }
+  if(_TICK.size) requestAnimationFrame(_tickLoop); else _tickOn = false;
+}
+// frame-rate independent easing toward a target (same feel at 60Hz and 144Hz)
+const damp = (cur, target, speed, dt) => cur + (target - cur) * (1 - Math.exp(-speed * dt));
+
+// ── floating dream layer ──────────────────────────────────────
 function mountDream(){
   if(REDUCE || document.getElementById('dream')) return;
   const layer=document.createElement('div'); layer.id='dream'; layer.setAttribute('aria-hidden','true');
   const small = innerWidth < 700;
-  const kinds = ['z','z','z','star','star','heart','heart','spark'];
-  const count = small ? 8 : 13;
+  const kinds = ['z','z','z','star','star','heart','heart','spark','moon'];
+  const count = small ? 8 : 14;
   const r=(a,b)=>a+Math.random()*(b-a);
-  let html='';
+  let html='<div class="clouds">';
+  for(let i=0;i<(small?2:4);i++) html+=`<i class="cloud" style="top:${[8,34,58,80][i]}%;--w:${r(320,520)}px;--d:${r(150,230)}s;--delay:${-r(0,200)}s;--o:${r(.5,.9)}"></i>`;
+  html+='</div>';
   for(let i=0;i<count;i++){
     const k=kinds[i%kinds.length];
     const size = k==='z'? r(16,30) : r(12,22);
-    const style=`left:${r(2,96)}%;width:${size}px;height:${size}px;--d:${r(20,34)}s;--delay:${-r(0,34)}s;--s:${r(4,7)}s;--o:${k==='z'?r(.5,.8):r(.45,.75)};--r:${r(-30,30)}deg`;
+    const style=`left:${r(2,96)}%;width:${size}px;height:${size}px;--d:${r(22,36)}s;--delay:${-r(0,36)}s;--s:${r(4,7)}s;--o:${k==='z'?r(.5,.8):r(.45,.75)};--r:${r(-30,30)}deg`;
     if(k==='z') html+=`<div class="f z" style="${style};font-size:${size}px"><span>${Math.random()<.5?'z':'Z'}</span></div>`;
-    else html+=`<div class="f" style="${style}">${k==='star'?SVG_STAR:k==='heart'?SVG_HEART:SVG_SPARK}</div>`;
+    else html+=`<div class="f" style="${style}">${k==='star'?SVG_STAR:k==='heart'?SVG_HEART:k==='moon'?SVG_MOON:SVG_SPARK}</div>`;
   }
-  for(let i=0;i<(small?14:28);i++) html+=`<i class="tw" style="left:${r(0,100)}%;top:${r(0,100)}%;--d:${r(2.5,6)}s;--delay:${-r(0,6)}s"></i>`;
+  for(let i=0;i<(small?14:30);i++) html+=`<i class="tw" style="left:${r(0,100)}%;top:${r(0,100)}%;--d:${r(2.5,6)}s;--delay:${-r(0,6)}s"></i>`;
   layer.innerHTML=html;
   document.body.prepend(layer);
+
+  // clouds drift a touch slower than the page as you scroll
+  const clouds=layer.querySelector('.clouds');
+  let sy=scrollY, shown=scrollY;
+  const follow=dt=>{ shown=damp(shown,sy,6,dt); clouds.style.transform=`translate3d(0,${(-shown*0.06).toFixed(1)}px,0)`;
+    if(Math.abs(shown-sy)<0.3) return false; };
+  addEventListener('scroll',()=>{ sy=scrollY; onTick(follow); },{passive:true});
+
+  // a shooting star every so often
+  const shoot=()=>{
+    if(!document.hidden){
+      const s=document.createElement('i'); s.className='shoot';
+      s.style.left=r(5,70)+'%'; s.style.top=r(3,40)+'%'; s.style.setProperty('--len',r(90,170)+'px');
+      layer.appendChild(s); setTimeout(()=>s.remove(),1700);
+    }
+    setTimeout(shoot, r(7000,15000));
+  };
+  setTimeout(shoot, r(2500,6000));
+  mountDoze();
 }
 
-// smooth wheel scrolling (eased), native on touch/trackpads that already glide
+// ── dozing: when nobody touches the page for a while, it nods off ──
+function mountDoze(){
+  if(REDUCE || document.querySelector('.doze-pill')) return;
+  const pill=document.createElement('div'); pill.className='doze-pill'; pill.setAttribute('aria-hidden','true');
+  pill.innerHTML='<span class="zz"><i>z</i><i>z</i><i>Z</i></span>shh… stay is napping';
+  document.body.appendChild(pill);
+  let timer=null;
+  const sleep=()=>{ if(!document.hidden && !document.body.classList.contains('sheet-open')) document.body.classList.add('dozing'); };
+  const wake=()=>{ document.body.classList.remove('dozing'); clearTimeout(timer); timer=setTimeout(sleep, 30000); };
+  ['pointermove','pointerdown','keydown','wheel','touchstart','scroll'].forEach(ev=>addEventListener(ev,wake,{passive:true}));
+  document.addEventListener('visibilitychange',wake);
+  wake();
+}
+
+// ── eased wheel scrolling ─────────────────────────────────────
+// Mouse wheels glide; trackpads, touch, keys and the scrollbar stay native.
 (function smoothScroll(){
-  if(REDUCE || matchMedia('(pointer: coarse)').matches) { document.documentElement.classList.add('no-smooth'); return; }
-  let target=scrollY, cur=scrollY, running=false;
-  const max=()=>document.documentElement.scrollHeight-innerHeight;
+  if(REDUCE || !FINE) { document.documentElement.classList.add('no-smooth'); return; }
+  let target=scrollY, cur=scrollY, active=false, lastSet=-1;
+  const max=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight);
   function scrollableParent(el){
-    for(; el && el!==document.body; el=el.parentElement){
+    for(; el && el!==document.body && el!==document.documentElement; el=el.parentElement){
       const s=getComputedStyle(el);
       if(/(auto|scroll)/.test(s.overflowY) && el.scrollHeight>el.clientHeight+1) return true;
     }
     return false;
   }
-  function loop(){
-    cur += (target-cur)*0.12;
-    if(Math.abs(target-cur)<0.5){ cur=target; running=false; }
-    window.scrollTo(0,cur);
-    if(running) requestAnimationFrame(loop);
-  }
+  const step=dt=>{
+    if(!active) return false;
+    cur=damp(cur,target,8.5,dt);
+    if(Math.abs(target-cur)<0.4){ cur=target; active=false; }
+    lastSet=Math.round(cur); window.scrollTo(0,cur);
+    return active;
+  };
+  const go=()=>{ if(!active){ active=true; onTick(step); } };
+  window.staySmoothTo=y=>{ if(!active){ cur=scrollY; } target=Math.max(0,Math.min(max(),y)); go(); };
   addEventListener('wheel',e=>{
-    if(e.ctrlKey || e.defaultPrevented || scrollableParent(e.target)) return;
-    // trackpads send many tiny deltas — let them scroll natively
-    if(Math.abs(e.deltaY)<4 && e.deltaMode===0) { target=cur=scrollY; return; }
+    if(e.ctrlKey || e.defaultPrevented || document.body.classList.contains('sheet-open') || scrollableParent(e.target)) return;
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+    // trackpads send small or fractional pixel deltas — they already glide
+    if(e.deltaMode===0 && (Math.abs(e.deltaY)<40 || e.deltaY%1!==0)){ if(!active){ target=cur=scrollY; } return; }
     e.preventDefault();
-    const d = e.deltaMode===1 ? e.deltaY*32 : e.deltaY;
-    if(!running){ cur=scrollY; target=scrollY; }
-    target=Math.max(0,Math.min(max(),target+d));
-    if(!running){ running=true; requestAnimationFrame(loop); }
+    const d = e.deltaMode===1 ? e.deltaY*36 : e.deltaMode===2 ? e.deltaY*innerHeight : e.deltaY;
+    if(!active){ cur=scrollY; target=scrollY; }
+    target=Math.max(0,Math.min(max(),target+d*1.05));
+    go();
   },{passive:false});
-  // keep in sync with keyboard / scrollbar / anchor jumps
-  addEventListener('scroll',()=>{ if(!running){ target=cur=scrollY; } },{passive:true});
+  // stay in sync with keys, the scrollbar and anything else that scrolls
+  addEventListener('scroll',()=>{
+    if(!active){ target=cur=scrollY; return; }
+    if(Math.abs(scrollY-lastSet)>3){ active=false; target=cur=scrollY; }   // someone grabbed the scrollbar
+  },{passive:true});
   document.addEventListener('click',e=>{
-    const a=e.target.closest('a[href^="#"]'); if(!a) return;
+    const a=e.target.closest('a[href^="#"]'); if(!a || a.getAttribute('href').length<2) return;
     const el=document.querySelector(a.getAttribute('href')); if(!el) return;
-    e.preventDefault(); target=Math.min(max(),el.getBoundingClientRect().top+scrollY-90);
-    if(!running){ cur=scrollY; running=true; requestAnimationFrame(loop); }
+    e.preventDefault(); window.staySmoothTo(el.getBoundingClientRect().top+scrollY-90);
   });
 })();
 
-// cursor spotlight + reveal on cards across every page
-const GLOW_SEL='.card,.stat,.feat-card,.card-cmd,.entry,.gcard,.guide,.dcard,.cat-card,.shard,.srv-card,.perk,.win';
+// ── hover: spotlight + soft 3D tilt on cards, magnetic buttons ──
+const GLOW_SEL='.card,.stat,.bento-card,.card-cmd,.gcard,.guide,.dcard,.cat-card,.shard,.srv-card,.perk,.win';
+const TILT_SEL='.bento-card,.stat,.dc-win,.gcard,.dcard,.shard,.tilt';
 function wireGlow(root){
   (root||document).querySelectorAll(GLOW_SEL).forEach(el=>{
     if(el.dataset.glow) return; el.dataset.glow='1';
@@ -314,28 +380,71 @@ function wireGlow(root){
     });
   });
 }
+function wireTilt(root){
+  if(REDUCE || !FINE) return;
+  (root||document).querySelectorAll(TILT_SEL).forEach(el=>{
+    if(el.dataset.tilt) return; el.dataset.tilt='1';
+    const maxDeg = +el.dataset.tiltMax || (el.classList.contains('dc-win') ? 2.4 : 6);
+    const lift = el.classList.contains('dc-win') ? 6 : 5;
+    let rx=0, ry=0, ly=0, tx=0, ty=0, tl=0, on=false, running=false;
+    const step=dt=>{
+      rx=damp(rx,tx,11,dt); ry=damp(ry,ty,11,dt); ly=damp(ly,tl,10,dt);
+      if(!on && Math.abs(rx)<.02 && Math.abs(ry)<.02 && ly<.04){ el.style.transform=''; el.classList.remove('tilting'); running=false; return false; }
+      el.style.transform=`perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translate3d(0,${(-ly).toFixed(2)}px,0)`;
+    };
+    const go=()=>{ if(!running){ running=true; onTick(step); } };
+    el.addEventListener('pointermove',e=>{
+      // let a scroll-reveal finish before taking over the transform
+      if((el.classList.contains('reveal')||el.classList.contains('rv')) && !el.classList.contains('in')) return;
+      const b=el.getBoundingClientRect();
+      const px=(e.clientX-b.left)/b.width, py=(e.clientY-b.top)/b.height;
+      tx=(.5-py)*maxDeg; ty=(px-.5)*maxDeg; tl=lift; on=true; el.classList.add('tilting'); go();
+    });
+    el.addEventListener('pointerleave',()=>{ tx=ty=0; tl=0; on=false; go(); });
+  });
+}
+function wireMagnet(root){
+  if(REDUCE || !FINE) return;
+  (root||document).querySelectorAll('.btn,.nav-cta,.magnet').forEach(el=>{
+    if(el.dataset.mag) return; el.dataset.mag='1';
+    let x=0,y=0,tx=0,ty=0,on=false,running=false;
+    const step=dt=>{
+      x=damp(x,tx,14,dt); y=damp(y,ty,14,dt);
+      if(!on && Math.abs(x)<.05 && Math.abs(y)<.05){ el.style.translate=''; running=false; return false; }
+      el.style.translate=`${x.toFixed(2)}px ${y.toFixed(2)}px`;
+    };
+    el.addEventListener('pointermove',e=>{
+      const b=el.getBoundingClientRect();
+      tx=(e.clientX-(b.left+b.width/2))*.16; ty=(e.clientY-(b.top+b.height/2))*.26; on=true;
+      if(!running){ running=true; onTick(step); }
+    });
+    el.addEventListener('pointerleave',()=>{ tx=ty=0; on=false; if(!running){ running=true; onTick(step); } });
+  });
+}
+
+// ── scroll reveals (soft rise + un-blur) ──
 const revealIO = !REDUCE && 'IntersectionObserver' in window
-  ? new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); revealIO.unobserve(e.target); } }),{threshold:.12})
+  ? new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); revealIO.unobserve(e.target); } }),{threshold:.12, rootMargin:'0px 0px -6% 0px'})
   : null;
 function wireReveal(root){
   if(!revealIO) return;
-  (root||document).querySelectorAll('.stat,.page-head,.closing,.features .feat-h,.stats-head').forEach((el,i)=>{
+  (root||document).querySelectorAll('.stat,.page-head,.stats-head,.rv-auto').forEach((el,i)=>{
     if(el.dataset.rv) return; el.dataset.rv='1'; el.classList.add('rv');
     el.style.transitionDelay=(el.classList.contains('stat')?(i%6)*70:0)+'ms';
     revealIO.observe(el);
   });
 }
-function wireAll(){ wireGlow(); wireReveal(); }
+function wireAll(){ wireGlow(); wireTilt(); wireMagnet(); wireReveal(); }
 document.addEventListener('DOMContentLoaded',wireAll);
 addEventListener('load',wireAll);
 // content rendered later (commands, docs, dashboard) gets wired too
-new MutationObserver(()=>{ clearTimeout(window.__wt); window.__wt=setTimeout(wireGlow,120); })
+new MutationObserver(()=>{ clearTimeout(window.__wt); window.__wt=setTimeout(()=>{ wireGlow(); wireTilt(); wireMagnet(); },120); })
   .observe(document.documentElement,{childList:true,subtree:true});
 
 // tiny star/heart burst when clicking buttons & links
 document.addEventListener('pointerdown',e=>{
   if(REDUCE) return;
-  if(!e.target.closest('.btn,.nav-cta,.nl,.dc-btn,.feat-card .more')) return;
+  if(!e.target.closest('.btn,.nav-cta,.nl,.dc-btn,.bento-card a,.hugback')) return;
   for(let i=0;i<7;i++){
     const s=document.createElement('div'); s.className='spark';
     s.innerHTML=[SVG_STAR,SVG_HEART,SVG_SPARK][i%3];

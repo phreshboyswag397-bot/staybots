@@ -79,6 +79,8 @@
   .none{color:var(--txt-faint);padding:50px 0;text-align:center;font-size:15px}
   .chip.none{padding:4px 10px;font-size:12px;text-align:left}
   @media(max-width:680px){.toolbar{flex-direction:column}.catbox{width:100%}.catbox-menu{width:100%}}
+  .usage .u-sep{color:var(--txt-faint);margin:0 1px}
+  .usage .u-word{color:#ffd1e8}
 </style></head><body>
 <div class="ambient"></div>
 <script src="/shared.js"></script>
@@ -125,13 +127,14 @@ const PERMS={
 };
 function permsFor(title){const k=shortTitle(title);return PERMS[k]||[];}
 
-function realCount(cat){return cat.cmds.filter(l=>/^[a-z0-9]/.test(l)&&!l.startsWith('-#')&&!l.startsWith('—')).length;}
+function realCount(cat){return cat.cmds.filter(l=>/^[a-z0-9/]/.test(l)&&!l.startsWith('-#')&&!l.startsWith('—')).length;}
 function shortTitle(t){return t.replace(/ Commands$/,'');}
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');}
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 
 // parse one line into {name, args:[...], opts:[...], desc, alias, note}
 function parse(line){
+  let slash=false; if(/^\/[a-z]/.test(line)){ slash=true; line=line.slice(1); }
   if(line==='') return {kind:'spacer'};
   const sec=line.match(/^—\s*(.+?)\s*—$/); if(sec) return {kind:'subhead',text:sec[1]};
   let alias=null;const am=line.match(/\((alias(?:es)?:\s*[^)]+)\)/i);
@@ -155,30 +158,38 @@ function parse(line){
   const re=/(\[[^\]]*\]|<[^>]*>|@\w+|#\w+|\S+)/g; let mm;
   while((mm=re.exec(joined))){
     let t=mm[1];
+    if(t==='/'||t==='·'){ args.push({label:t==='/'?'or':'·',sep:true}); continue; }       // "a / b" alternatives
+    if(/^[a-z][a-z0-9_-]*$/i.test(t)){ args.push({label:t,word:true}); continue; }       // plain sub-command word
     const optional=t.startsWith('[');
     let label=t.replace(/^[\[<]|[\]>]$/g,'').trim();
     if(label) args.push({label,optional});
   }
-  return {kind:'cmd',name:nameParts.join(' '),args,desc,alias};
+  return {kind:'cmd',name:nameParts.join(' '),args,desc,alias,slash};
 }
 
 function renderCard(r,perms){
-  const argChips = r.args.length
-    ? r.args.map(a=>`<span class="chip ${a.optional?'opt':''}">${esc(a.label)}</span>`).join('')
+  const realArgs = r.args.filter(a=>!a.sep&&!a.word);
+  const argChips = realArgs.length
+    ? realArgs.map(a=>`<span class="chip ${a.optional?'opt':''}">${esc(a.label)}</span>`).join('')
     : '<span class="chip none">None</span>';
   const permChips = perms.length
     ? perms.map(p=>`<span class="chip perm">${esc(p)}</span>`).join('')
     : '<span class="chip none">None</span>';
-  const full=',' + r.name + (r.args.length?' '+r.args.map(a=>a.optional?'['+a.label+']':'<'+a.label+'>').join(' '):'');
+  const pfx=r.slash?'/':',';
+  const txt=a=>a.sep?(a.label==='or'?'/':'·'):a.word||/^[@#]/.test(a.label)?a.label:a.optional?'['+a.label+']':'<'+a.label+'>';
+  const full=pfx + r.name + (r.args.length?' '+r.args.map(txt).join(' '):'');
   const usage = r.args.length
-    ? r.args.map(a=>a.optional?`<span class="u-opt">[${esc(a.label)}]</span>`:`<span class="u-req">&lt;${esc(a.label)}&gt;</span>`).join(' ')
+    ? r.args.map(a=>a.sep?`<span class="u-sep">${a.label==='or'?'/':'·'}</span>`
+        : a.word?`<span class="u-word">${esc(a.label)}</span>`
+        : /^[@#]/.test(a.label)?`<span class="u-req">${esc(a.label)}</span>`
+        : a.optional?`<span class="u-opt">[${esc(a.label)}]</span>`:`<span class="u-req">&lt;${esc(a.label)}&gt;</span>`).join(' ')
     : '';
   let meta=`<div class="meta"><span class="meta-l">arguments</span><div class="chips">${argChips}</div></div>`;
   meta+=`<div class="meta"><span class="meta-l">permissions</span><div class="chips">${permChips}</div></div>`;
   if(r.alias) meta+=`<div class="meta"><span class="meta-l">aliases</span><div class="chips">${r.alias.split(/,\s*/).map(a=>`<span class="chip">${esc(a)}</span>`).join('')}</div></div>`;
   return `<div class="card-cmd">
     <button class="copy" data-cp="${esc(full).replace(/"/g,'&quot;')}" title="Copy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
-    <div class="cmd-line"><span class="pfx">,</span><span class="nm">${esc(r.name)}</span>${usage?` <span class="usage">${usage}</span>`:''}</div>
+    <div class="cmd-line"><span class="pfx">${pfx}</span><span class="nm">${esc(r.name)}</span>${usage?` <span class="usage">${usage}</span>`:''}</div>
     ${r.desc?`<div class="cdesc">${esc(r.desc)}</div>`:''}
     <div class="metas">${meta}</div>
   </div>`;

@@ -1,12 +1,31 @@
 [
   {
-    "version": "stay website launch",
-    "date": "2026-11-30",
-    "tag": "new",
+    "date": "2026-12-02",
+    "title": "Confessions and friendlier commands",
     "items": [
-      "New site for stay: live stats, the full command list straight from the bot, docs, an embed builder and a status page.",
-      "Command list now covers all 27 help categories — 1,000+ entries pulled from the bot's own commands.json.",
-      "Bot name and avatar load live from Discord, so the site always matches the bot."
+      { "type": "new", "text": "Confessions are here. Members post anonymously from the button on the newest confession, or with /confess." },
+      { "type": "new", "text": "Every confession gets its own number, so people can talk about #12 without knowing who wrote it." },
+      { "type": "new", "text": "You can post anonymous polls in confessions too, with 2 to 5 options that stay open for up to 7 days." },
+      { "type": "new", "text": "Replies to a confession go in a thread under it, and they stay anonymous as well." },
+      { "type": "new", "text": "Staff can block someone from confessing, delete a confession by its number, or turn on a filter for invite links. The confession log shows who sent what." },
+      { "type": "new", "text": "logsetup now lets you pick which logs you want, one channel each or all in one, then build them with a single button." },
+      { "type": "better", "text": "Hug, kiss, cuddle and the other actions count how many times you've done it, and come with a button to do it back." },
+      { "type": "better", "text": "You can name people by their username or display name instead of pinging them. Moderation commands only act when the name matches exactly one person." },
+      { "type": "better", "text": "Times read the way you'd type them: 10m, 1h 30m, 2 days, or just 10 for minutes." },
+      { "type": "better", "text": "Timezones understand cities, countries and short names like est or utc+2." },
+      { "type": "better", "text": "Birthdays accept dates like march 5, 5th of march or 25/12." },
+      { "type": "better", "text": "Avatar, banner and user info cards have buttons to flip between each other." },
+      { "type": "better", "text": "Booster role colors take names like hot pink or blurple, or random if you can't decide." },
+      { "type": "better", "text": "Currency conversion understands plain sentences like 100 dollars to euros." }
+    ]
+  },
+  {
+    "date": "2026-11-30",
+    "title": "A new home at staybot.one",
+    "items": [
+      { "type": "new", "text": "staybot.one is live, with live stats straight from the bot, every command and a dashboard for your servers." },
+      { "type": "better", "text": "The support, commands and dashboard links in the bot now point to staybot.one and discord.gg/staybot." },
+      { "type": "fix", "text": "A few messages still showed the old - prefix. They now use , like the rest of the bot." }
     ]
   }
 ]

@@ -73,7 +73,7 @@
      "intro": "The setup commands configure stay for your server. Run <code>,setup</code> for the guided setup, or configure pieces individually below — prefix, counters, autoroles, starboard, logs and more. Most require <b>Manage Server</b>.",
      "callout": {
       "title": "Quick start",
-      "body": "New here? Run <code>,setup</code> to walk through the basics, then <code>,logsetup</code> for a private logs category."
+      "body": "New here? Run <code>,setup</code> to walk through the basics, then <code>,logsetup</code> to choose your logs."
      }
     },
     {
@@ -154,7 +154,40 @@
      "icon": "list",
      "category": "Settings Commands",
      "lead": "Track message, member, role, channel and invite activity.",
-     "intro": "Configure stay's logging so server activity is recorded to a channel. Run <code>,setuplogs</code> to begin."
+     "intro": "Run <code>,logsetup</code> to open the log setup panel. Pick whether every log gets its own channel in a <b>logs</b> category or they all go in one channel, turn off the ones you don't want, then press <b>Build</b>."
+    },
+    {
+     "id": "confessions",
+     "title": "Confessions",
+     "icon": "sparkle",
+     "category": "Settings Commands",
+     "only": [
+      "confessions",
+      "/confess"
+     ],
+     "lead": "Anonymous confessions, polls and replies, with a log only staff can see.",
+     "intro": "Members post with the <b>Submit a confession!</b> and <b>Submit a poll!</b> buttons on the newest confession, or with <code>/confess</code> from any channel. Every post is numbered, replies go in a thread under it, and staff can see who sent what in the confession log.",
+     "callout": {
+      "title": "Good to know",
+      "body": "Each member can post once a minute and reply every 15 seconds. Polls have 2 to 5 options and stay open for up to 7 days."
+     },
+     "setup": {
+      "title": "Turn it on",
+      "steps": [
+       {
+        "text": "Make a <b>#confessions</b> channel with the buttons already in it.",
+        "code": "confessions setup"
+       },
+       {
+        "text": "Or use a channel you already have.",
+        "code": "confessions channel #channel"
+       },
+       {
+        "text": "Optional: refuse invite links and your server's filtered words.",
+        "code": "confessions filter on"
+       }
+      ]
+     }
     },
     {
      "id": "tickets",
