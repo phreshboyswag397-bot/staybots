@@ -228,6 +228,22 @@
      "category": "Server Stats",
      "lead": "Server overview, channel activity and member insights.",
      "intro": "<code>,stats</code> gives a server overview, <code>,activity</code> ranks channels by messages over 7 days, and <code>,inactive</code> finds quiet members. For live counter channels, see <code>,counter</code> in Server Setup."
+    },
+    {
+     "id": "channels",
+     "title": "Channels",
+     "icon": "list",
+     "category": "Channel Commands",
+     "lead": "Create, rename, lock down and tidy channels.",
+     "intro": "Make and delete channels and categories, rename them, let people or roles in or keep them out, and sync a channel's permissions with its category."
+    },
+    {
+     "id": "applications",
+     "title": "Applications",
+     "icon": "list",
+     "category": "Applications",
+     "lead": "Applications, join requests and age checks.",
+     "intro": "Build applications with your own questions and send them to a channel, then approve or deny what comes in. Join requests and age verification are here too."
     }
    ]
   },
@@ -329,6 +345,22 @@
      "category": "Other Commands",
      "lead": "Everything else the bot can do.",
      "intro": "Commands auto-detected from the bot so nothing is missing."
+    },
+    {
+     "id": "profiles",
+     "title": "Profiles & Relationships",
+     "icon": "sparkle",
+     "category": "Profile & Relationships",
+     "lead": "Bios, pronouns, rep, marriage and family.",
+     "intro": "Set a bio and pronouns, give someone rep once a day, propose, adopt, and see it all together with <code>,profile</code>."
+    },
+    {
+     "id": "lastfm",
+     "title": "Last.fm",
+     "icon": "search",
+     "category": "Last.fm Commands",
+     "lead": "What you and your server are listening to.",
+     "intro": "Link your account with <code>,lastfm set &lt;username&gt;</code>, then see what's playing with <code>,fm</code>, your top artists, albums and tracks, and who knows an artist best."
     }
    ]
   }

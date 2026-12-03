@@ -247,6 +247,14 @@ function setActive(val,label,count){
     DATA=await (await fetch('/commands.json')).json();
     const total=DATA.reduce((n,c)=>n+realCount(c),0);
     document.getElementById('catcnt').textContent=total+'+';
+    // the bot's own count (same number as its help menu) when it's online
+    fetch('/api/stats').then(r=>r.json()).then(s=>{
+      if(!s || !s.commands || s.source!=='gateway') return;
+      const n=Number(s.commands).toLocaleString('en-US');
+      document.getElementById('catcnt').textContent=n;
+      const all=document.querySelector('.cat-item[data-c="all"]');
+      if(all){ all.dataset.count=n; const cc=all.querySelector('.cc'); if(cc) cc.textContent=n; }
+    }).catch(()=>{});
     const items=[`<div class="cat-item on" data-c="all" data-label="All categories" data-count="${total}+">
         <span class="cn">All categories</span><span class="cc">${total}+</span></div>`]
       .concat(DATA.map(c=>{const n=realCount(c);

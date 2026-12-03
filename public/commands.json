@@ -4,14 +4,14 @@
   "cmds": [
    "ban @user [reason] — ban a member, or anyone by user ID even if they aren't in the server",
    "kick @user [reason] — kick a member (mention, username or ID)",
-   "mute @user <time> [reason] — time someone out: 10m, 1h 30m, 2 days, or just 10 for minutes (alias: timeout)",
+   "mute @user [time] [reason] — time someone out: 10m, 1h 30m, 2 days, or just 10 for minutes; no time = 1 hour (alias: timeout, to)",
    "mute list — view everyone who is timed out right now",
    "unmute @user (aliases: untimeout, uto)",
    "tempban @user <time> [reason] — ban for a while, e.g. 7d or 12 hours (max 24 days)",
    "unban <userId>",
    "hackban <userId> [reason]",
    "softban @user [reason]",
-   "hardban @user [reason]",
+   "hardban @user or ID [reason] — ban and keep them banned, even if they're not in the server",
    "warn @user [reason]",
    "warns [@user]",
    "clearwarns @user",
@@ -98,14 +98,29 @@
    "vcundeafen",
    "vcunmute",
    "vmute",
-   "voicemute"
+   "voicemute",
+   "cases <@member> — someone's moderation cases",
+   "delcase <case id> — delete a moderation case (aliases: deletecase, removecase)",
+   "hardunban <user id | @user> [reason] — lift a hardban (asks first) (aliases: hunban, unhardban)",
+   "imagemuted — everyone who is image muted",
+   "reactionmuted — everyone who is reaction muted",
+   "muted — everyone muted right now (mute role or timeout)",
+   "muterole [@role] — set (or make) the mute role and lock it out of every channel (aliases: setmuterole)",
+   "setupmute — make or reuse the Muted role and lock it out of every channel",
+   "removewarn <@user> <warning number> — remove one warning (aliases: unwarn, delwarn)",
+   "modlogs set #channel / disable / test — where moderation logs go (aliases: modlog)",
+   "proof add <case> <link or files> / set <case> <text> / list <case> / view <case> / remove <case> <number> — attach evidence to a moderation case (aliases: evidence)",
+   "invoke <action> message|dm <template> / invoke <action> view|reset / invoke list / invoke variables — customise what the bot says (and DMs) when you ban, kick, mute …",
+   "purge contains / startswith / endswith <text> [amount] — delete messages that match some text",
+   "purge embeds / files / images / mentions / reactions [amount] — delete messages of one kind (reactions clears reactions)",
+   "warn clearall @user / clearguild / remove @user <number> — clear or remove warnings"
   ]
  },
  {
   "title": "Fun Commands",
   "cmds": [
    "giveaway [#ch] <time> <winners> <prize>",
-   "greroll [messageId] (aliases: reroll, gwreroll, gw reroll)",
+   "gw reroll [message ID] — rerolls the giveaway in this channel; if there are several you pick one from a list (aliases: greroll, reroll, gwreroll)",
    "gw end [messageId] — end a giveaway now and draw winners (also: reply to it, gwend, gend)",
    "giveawaysettings — configure giveaway defaults (alias: gwsettings)",
    "poll Q | Opt1 | Opt2",
@@ -280,7 +295,19 @@
    "unscramble",
    "uselessfact",
    "username",
-   "wordscramble"
+   "wordscramble",
+   "randomname — a random made-up name (aliases: randname)",
+   "koala — a random koala photo (aliases: ko)",
+   "panda — a random panda photo",
+   "redpanda — a random red panda photo (aliases: rpanda)",
+   "lizard — a random lizard photo",
+   "dumb [@user] — how dumb someone is",
+   "ratewaifu <thing> — rate something out of 10 (aliases: waifurate)",
+   "juul hit / pass @user / steal / flavor <name> / stats [@user] / toggle on|off — pass the server's one Juul around",
+   "autopfp add #channel [types] [every] / categories #channel <types> / interval #channel <every> / pause / resume / post / remove / list / types — post new profile pictures to a channel on a timer (aliases: autoavatar)",
+   "fyp / fyp add <tiktok link> / fyp remove <link> / fyp list (bot owners) — a random TikTok from the bot's picks (aliases: foryoupage)",
+   "laugh / shrug [@user] — laugh or shrug (at someone)",
+   "punch / shoot / stab / tickle @user — anime gif with a do-it-back button"
   ]
  },
  {
@@ -303,7 +330,8 @@
    "topcommands",
    "— More Economy & Activity —",
    "alb",
-   "msglb"
+   "msglb",
+   "levels status / enable / disable / channel #ch / messagemode <context|dm|none|#ch> / message <text|reset|test|view> / rate <min> <max> <cooldown> / reward add|remove|list|sync / reset @user / reset-all / leaderboard / variables — set up the chat XP / level system (aliases: xpconfig, levelconfig)"
   ]
  },
  {
@@ -319,7 +347,27 @@
    "blur [@user] — blur the avatar",
    "communism [@user] — communism overlay",
    "jokeoverhead [@user] — \"the joke → your head\" meme",
-   "ad [@user] — turn the avatar into an ad"
+   "ad [@user] — turn the avatar into an ad",
+   "brighten [@user | image | link] — make an image brighter",
+   "darken [@user | image | link] — make an image darker",
+   "contrast [@user | image | link] — boost the contrast",
+   "grayscale [@user | image | link] — black and white (aliases: greyscale, gray, grey)",
+   "invert [@user | image | link] — flip the colours",
+   "sepia [@user | image | link] — old-photo sepia tone",
+   "solarize [@user | image | link] — solarize (flip the bright parts)",
+   "poster [@user | image | link] — posterize (fewer colours) (aliases: posterize)",
+   "edge [@user | image | link] — outline the edges",
+   "emboss [@user | image | link] — emboss it",
+   "sharpen [@user | image | link] — sharpen it",
+   "mirror [@user | image | link] — flip left to right (aliases: hflip)",
+   "vflip [@user | image | link] — flip upside down (aliases: flipimage)",
+   "pixelate [@user | image | link] — pixelate it",
+   "deepfry [@user | image | link] — deep fry it",
+   "rotate [degrees] [@user | image | link] — rotate an image (90 by default)",
+   "triggered [@user | image | link] — a shaking TRIGGERED gif",
+   "lego [image | link | @user] [--size 8-64] — turn an image into lego bricks (aliases: legoify, legofy)",
+   "transparent [image | link] — remove a plain one-colour background (aliases: tp, removebg)",
+   "makegif [video | link] [--duration 1-20] [--start seconds] — turn a short video into a gif (aliases: videotogif)"
   ]
  },
  {
@@ -471,7 +519,11 @@
    "urldecode",
    "urmom",
    "vowelcount",
-   "wordcount"
+   "wordcount",
+   "ascii <text> — turn text into big block letters",
+   "hexencode <text> — turn text into hex (aliases: tohex)",
+   "hexdecode <hex> — turn hex back into text (aliases: fromhex)",
+   "lorem [sentences] — placeholder lorem ipsum text (aliases: loremipsum)"
   ]
  },
  {
@@ -516,7 +568,13 @@
    "status",
    "syn",
    "synonym",
-   "whenmade"
+   "whenmade",
+   "languages — every language translate understands (aliases: langs, supportedlanguages)",
+   "detectlang <text> — detect what language some text is in (or reply to a message) (aliases: langdetect, language)",
+   "romanize <text> — write non-Latin text in Latin letters (or reply to a message) (aliases: transliterate)",
+   "reverseimage [image url] — find where an image comes from (attach, reply or link) (aliases: reverseimg, lens)",
+   "tx <transaction hash> — look up a BTC, LTC, ETH or SOL transaction (aliases: transaction)",
+   "subscribe <transaction hash> — get a DM when a pending crypto transaction confirms or fails"
   ]
  },
  {
@@ -645,7 +703,20 @@
    "unixtime",
    "unpin",
    "verifylevel",
-   "webshot"
+   "webshot",
+   "age <YYYY-MM-DD> — work out an age from a birth date",
+   "tts [voice] <text> / tts voices — turn short text into an MP3 (voice = language like en, es, ja) (aliases: texttospeech)",
+   "expressions — how many emoji and sticker slots this server has left (aliases: expr)",
+   "stealsticker (reply to a sticker) — copy a sticker from a message into this server (aliases: ssticker, copysticker)",
+   "mentions [@member] / mentions clear / mentions settings — your recent mentions in this server, newest first (aliases: pings)",
+   "antiping enable / disable / dm on|off / ignore #channel / unignore #channel / ignored / status / test — catch ghost pings — show them in chat and/or DM the person (aliases: ghostping)",
+   "seen <@member> — when someone last sent a message here (aliases: lastseen)",
+   "screentime [@member] — how long you've been online each day this week (starts tracking the first time you use it) (aliases: screen)",
+   "highlight add <word> / remove <word> / list / clear — get a DM when someone says one of your words here (aliases: hl, highlights)",
+   "setsplash [image | link] — set the server's invite background",
+   "chatgpt <question> — ask the AI a question (aliases: ai, ask)",
+   "emoji enlarge <emoji> · emoji removeduplicates — big emoji, or delete duplicate emoji names",
+   "timezone compare @user [@user] — the time difference between two people"
   ]
  },
  {
@@ -666,13 +737,13 @@
    "All text fields support placeholders: {user} {mention} {user.name} {user.tag} {user.id} {server} {role} {vanity}",
    "",
    "— Vanity Gate (auto-role when vanity is in custom status) —",
-   "vanitygate setup @role <text>  (aliases: vg, vanity)",
-   "vanitygate channel #channel — where to announce",
-   "vanitygate message <text> — plain-text announcement",
-   "vanitygate embed <name> — use a saved embed instead",
-   "vanitygate test — preview the announcement",
-   "vanitygate scan — apply gate to currently-online members",
-   "vanitygate disable — turn off",
+   "vanity setup @role <text> — give a role to anyone with that text (like /yourserver) in their status (aliases: vanitygate, vg)",
+   "vanity channel #channel — where to announce",
+   "vanity message <text> — plain-text announcement",
+   "vanity embed <name> — use a saved embed instead",
+   "vanity test — preview the announcement",
+   "vanity scan — apply gate to currently-online members",
+   "vanity disable / enable — turn it off or back on",
    "",
    "— Booster Message (when someone boosts) — (aliases: boost, bm) —",
    "boostermsg channel #channel",
@@ -689,8 +760,14 @@
    "badge sync / badge clear",
    "— More Embeds & Messages —",
    "disable",
-   "vanity",
-   "vg"
+   "vg",
+   "embedjson <json> — post a message from raw Discord embed JSON (aliases: rawembed, ejson)",
+   "ce <saved embed name> — send one of your saved embeds here (aliases: createembed, embedcreate)",
+   "create embed <saved embed name> — send one of your saved embeds here",
+   "automessage add #channel <every> <message or saved embed> / list / remove <id> / enable <id> / disable <id> / test <id> / clear — post a message on a timer (aliases: automessages, automsg, am)",
+   "pagination set <message link> <embed> / add <link> <embed> / remove <link> <page> / update <link> <page> <embed> / delete <link> / restorebuttons <link> / list / reset — turn one of my messages into pages of saved embeds with buttons (aliases: pages, page)",
+   "webhook create <name> / list / delete <id> / send <id> <message or saved embed> / edit <message link> <new text> — make webhooks and post through them (aliases: webhooks)",
+   "vanity blacklist / unblacklist @user · vanity strict on|off · vanity diagnose — vanity gate extras"
   ]
  },
  {
@@ -726,7 +803,21 @@
    "tt",
    "tw",
    "x",
-   "yt"
+   "yt",
+   "bsky <handle> — a Bluesky profile (aliases: bluesky)",
+   "twitch <channel> — a Twitch channel: followers, live status, title (aliases: twitchprofile, tvprofile)",
+   "snapchat <username> — a public Snapchat profile (aliases: snap)",
+   "threads <username> — a public Threads profile",
+   "facebook <profile link or name> — a public Facebook page (aliases: fb)",
+   "linkedin <profile link or name> — a public LinkedIn profile (aliases: li)",
+   "social <platform> <handle> — look up a profile on any supported platform",
+   "socials — every platform the profile lookups support",
+   "limited <item name, acronym or id> — a Roblox limited's value",
+   "itemcompare <item> | <item> — compare two Roblox limiteds (aliases: limitedcompare)",
+   "tradecalc <your items, comma separated> | <their items> — add up a Roblox limited trade (aliases: trade)",
+   "robloxvalue <username> — a Roblox player's limited value (aliases: rbxvalue)",
+   "rolimons <username> — a Roblox player's trading profile",
+   "roblox followers / following / groups <user> · roblox game <link or place id> — more Roblox lookups"
   ]
  },
  {
@@ -786,8 +877,8 @@
    "counter bots",
    "seticon <url>",
    "setbanner <url>",
-   "setup — mute / jail roles, the jail channel and logs · setup confessions for an anonymous #confessions channel",
-   "logsetup — pick which logs you want, separate channels or all in one, plus an optional #confessions channel",
+   "setup — mute / jail roles, the jail channel and logs · setup confessions for an anonymous #confessions channel · setup delete removes everything it made",
+   "logsetup — pick which logs you want, separate channels or all in one, plus an optional #confessions channel · Delete logs removes them",
    "confessions setup / channel #channel / off — anonymous confessions, polls and replies (alias: confession)",
    "confessions filter on / off — refuse invite links and the server's filtered words in confessions (off by default)",
    "confessions ban @user / unban @user / delete <number> — moderate confessions (staff see who sent what in the confession log)",
@@ -811,7 +902,16 @@
    "wordstats track <word> / <word> / list / leaderboard <word> — word tracking",
    "-# Booster Message, Badge, and Vanity Gate are in the **Embeds & Messages** category.",
    "— More Settings —",
-   "antinuke"
+   "antinuke",
+   "reset <avatar|banner|bio|name> — reset the bot's look in this server (server owner)",
+   "settings — this server's prefix and main settings at a glance",
+   "roleplay enable / disable / status — turn hug / kiss / slap and the other action commands on or off here (aliases: rp)",
+   "board create <name> #channel <emoji> [count] / channel / emoji / threshold / enable / disable / delete / info / list — boards for any emoji (like a starboard, as many as you want) (aliases: boards)",
+   "logs / setup / add <#channel> [type] / remove [type] / enable|disable [type] / events / ignore <#ch|@role|@user> / unignore / ignored / ignore-bots on|off / recent [#ch] / search <text> / user <@user> / message <id> / purges / test [type] / reset — everything about server logs in one place (aliases: logging)",
+   "module list / disable <module> / enable <module> — turn a whole group of commands off or on here (aliases: modules)",
+   "cmdmanage disable <command> / enable <command> / list / stats / usage <command> — turn commands off server-wide and see what gets used (aliases: cmdctl)",
+   "restrictcommand add <command|module> <role> / remove <target> <role> / clear <target> / view <target> / list / reset — only let certain roles use a command or module (aliases: restrict, rc)",
+   "copydisabled <#from> <#to> — copy one channel's disabled commands to another (aliases: cd)"
   ]
  },
  {
@@ -821,7 +921,8 @@
    "suggest <your suggestion> — submit a suggestion (members)",
    "suggestapprove <id> [comment] — approve a suggestion",
    "suggestdeny <id> [comment] — deny a suggestion",
-   "suggestconsider <id> [comment] — mark as under consideration"
+   "suggestconsider <id> [comment] — mark as under consideration",
+   "suggestion setup #channel / enable / disable / approve|deny|consider|implement <number> [response] / show <number> / list [status] / anonymous on|off / threads on|off / log #channel / blacklist add|remove|list @user / settings — set up and run the suggestions board (aliases: suggestions)"
   ]
  },
  {
@@ -835,7 +936,20 @@
    "an admin @user — add or remove an antinuke admin (owner/co-owner)",
    "an admin list — list all antinuke admins",
    "an co @user — add or remove a co-owner (server owner only)",
-   "an co list — list all co-owners"
+   "an co list — list all co-owners",
+   "antialt enable / disable / age <days> / action <kick|ban|quarantine> / quarantine <role> / bypass add|remove <role> / log [#channel] — stop brand-new accounts joining",
+   "panic / panic off / panic status — emergency: lock every channel and max out verification",
+   "raidmode on / off / status — turn raid protection (lockdown on raids) on or off (aliases: rm)",
+   "antiselfbot enable / disable / action <delete|warn|timeout|kick|ban> / log [#channel] — catch selfbot accounts (they send embeds normal users can't)",
+   "permscan — which roles have dangerous permissions and how many people have them (aliases: permaudit, dangerperms)",
+   "backup create [name] / list / info <id> / delete <id> / restore <id> — save the server's roles, channels and permissions — and put them back (aliases: backups)",
+   "restore save — in the old server: save the role layout (same names, colours, permissions and order), the channels, and who has which role (owner / antinuke admins) (aliases: transfer save, savetemplate)",
+   "restore load [server id] — in the new server: build the same roles in the same order (or link the ones a Discord template made) and give everyone their roles back when they join (aliases: transfer load, loadtemplate)",
+   "restore status / stop / sync — see how the move is going, stop it, or go through everyone already here again",
+   "restore channel #channel / dm — where approvals for roles with dangerous permissions go (default: DMs to the owner and antinuke admins)",
+   "restore pending / approve @user|all / deny @user|all — answer role approvals (owner / antinuke admins)",
+   "restore map [old role name] [@role|none] — see or fix which old role matches which role here",
+   "restore nicks on|off / auto on|off / admins / delete — give back nicknames, re-save every day, copy the old antinuke admins, delete the save"
   ]
  },
  {
@@ -850,7 +964,10 @@
    "boosterrole shared — list who you've shared with",
    "boosterrole delete — delete your booster role",
    "— More Booster Role —",
-   "br"
+   "br",
+   "booster setup <base role> [#log] / base <role> / award @user / revoke @user / list / log #channel / enable / disable / settings — booster role perks: where roles go, manual awards, log (aliases: boostperks)",
+   "boost channel #ch / message <text> / add #ch <text> / remove #ch / autodelete #ch <time|off> / list / view #ch / preset <1-5> / preview / test / settings / variables / reset — messages when someone boosts the server",
+   "boosters lost — who stopped boosting"
   ]
  },
  {
@@ -879,7 +996,13 @@
    "— More Role —",
    "rolebots <role> — give a role to every bot",
    "rolehumans <role> — give a role to every human member",
-   "rolerestore"
+   "rolerestore",
+   "addrole <@member> <role> — give a member a role (aliases: roleadd)",
+   "removerole <@member> <role> — take a role from a member (aliases: roleremove)",
+   "selfrole add <role> [alias] / alias <role> <alias> / remove <role> / list — roles members can give themselves with iam (aliases: selfroles)",
+   "iam <role or alias> — give yourself a self role",
+   "iamnot <role or alias> — drop a self role (aliases: iamn)",
+   "role hoist / mentionable <role> [on|off] · role position <role> <number> · role compare <role> <role> · role dangerous — role tools"
   ]
  },
  {
@@ -913,7 +1036,9 @@
    "ignore list",
    "antispam on/off",
    "— More Filter & Automod —",
-   "cmdlist"
+   "cmdlist",
+   "honeypot channel #channel / enable / disable / punishment <timeout|jail|kick|ban|softban> [time] / history <0-7> / logs #channel|off / status / reset — a trap channel that catches spam bots",
+   "namefilter enable / disable / setup / status / add <term> / remove <term> / list / allow <term> / scan / test <name> / mode / action / … — stop offensive or blank member names (aliases: badname, nameguard, usernamefilter)"
   ]
  },
  {
@@ -942,7 +1067,8 @@
    "tags edit / remove / rename / list / random / author <name> / reset",
    "— Alias —",
    "alias removeall <command> — remove every alias for a command",
-   "alias view <alias> — see what an alias maps to"
+   "alias view <alias> — see what an alias maps to",
+   "autoreact add [#channel] <trigger> <emojis> [--exact] / trigger <text> <emojis> / remove <trigger> / list / clear / all on|off — react automatically when a word is said (or copy every reaction) (aliases: areact, autoreaction)"
   ]
  },
  {
@@ -957,6 +1083,7 @@
    "vm transfer @user — hand channel ownership to another member",
    "vm claim — claim a channel whose owner has left",
    "vm category <id or name> — set the category new public VCs are created under",
+   "vm premium everyone / vip — who can use the premium VC buttons (lockout, ghost, trust, perma-ban…): everyone, or VIPs only (admin) — also a button in vm setup",
    "vm reset — delete all VoiceMaster channels and start over (admin)",
    "setlb — set this channel as the VC leaderboard",
    "setlb reset — wipe all VC time data",
@@ -966,9 +1093,9 @@
    "synchemojis — re-sync the VoiceMaster button emojis",
    "— Channel Controls —",
    "vc lock / unlock — secure or open your channel",
-   "vc ban @user — reject a member from your channel",
+   "vc ban / reject / deny @user — keep a member out of your channel",
    "vc unban @user — allow a rejected member back",
-   "vc permit @user — permit a user or role",
+   "vc permit / accept @user or @role — let them in, even when the VC is locked or on lockout (also undoes a reject)",
    "vc stfu @user — server-mute a member in your channel",
    "vc unmute @user — unmute a member in your channel",
    "vc transfer @user — hand ownership to another member",
@@ -982,7 +1109,16 @@
    "— More VoiceMaster —",
    "disconnect",
    "emojis",
-   "voicemaster"
+   "voicemaster",
+   "join2unmute create / set <voice channel> / delete / info — a voice channel that removes a stuck server mute/deafen when you join it (aliases: j2u)",
+   "setupjoin2unmute — make the join-to-unmute channel (aliases: setupj2u)",
+   "randomvc create / set <channel> / enable / disable / exclude <channel> / include <channel> / exclusions / delete / reset / status — a voice channel that drops you into a random VC with people in it (aliases: rv, randomjoin, randomvoice)",
+   "track <@member> — which voice channel someone is in, with an invite to it",
+   "vmpanel — post the voice controls in your voice channel's chat (aliases: roompanel, voicepanel)",
+   "vs [@member] — your voice level, XP and time talking (aliases: voicestats, vrank)",
+   "vleaderboard — top voice levels here (aliases: vlb)",
+   "voice [rank|stats @member] / voice leaderboard — voice levels",
+   "voiceleveling enable / disable / multiplier <xp> / requiretwo on|off / ignore <vc> / unignore <vc> / levelupchannel #ch / levelupmessages on|off / reward add <level> <role> / reward remove <level> / reward list / reward sync — set up voice levels (aliases: vlevel, vlsettings)"
   ]
  },
  {
@@ -1019,7 +1155,12 @@
    "prev",
    "repeat",
    "unpause",
-   "vol"
+   "vol",
+   "playnext <song or link> — put a song at the front of the queue (aliases: pn)",
+   "replay — start the current song over (aliases: restart)",
+   "skipto <position> — skip straight to a song in the queue (aliases: jump)",
+   "move <from> <to> — move a song to another spot in the queue (aliases: mv)",
+   "musicsearch <song> — search and pick which result to play (aliases: msearch)"
   ]
  },
  {
@@ -1043,7 +1184,10 @@
    "activity — top 10 channels by message count (last 7d)",
    "channelstats [#channel] — top posters in the last 100 messages",
    "rolemembers @role — list members with that role",
-   "inactive [days] — list members in the server for N+ days"
+   "inactive [days] — list members in the server for N+ days",
+   "vcboard setup #channel / refresh / disable / reset — a live top 10 for time in voice (aliases: vcb, crownboard)",
+   "streamboard setup #channel / refresh / disable / reset — a live top 10 for time screensharing (aliases: ssboard, screenshareboard)",
+   "cameraboard setup #channel / refresh / disable / reset — a live top 10 for time on camera (aliases: camboard, cb)"
   ]
  },
  {
@@ -1074,6 +1218,137 @@
    "multiflip",
    "stealemoji",
    "wikipedia"
+  ]
+ },
+ {
+  "title": "Channel Commands",
+  "cmds": [
+   "category create <name> — make a new category",
+   "channel create <name> [--category <name>] / delete [#channel] / rename [#channel] <name> / backup [#channel] / restore [#channel | id] — make, delete, rename, back up and restore channels",
+   "deletechannel [#channel] [reason] — delete a channel (asks first) (aliases: delchannel)",
+   "renamechannel [#channel] <new name> — rename a channel (aliases: renamech)",
+   "nsfw [#channel] <on|off> — mark a channel age-restricted or not",
+   "permit <@user | @role> [#channel] — let someone (or a role) into a channel (aliases: grantaccess)",
+   "reject <@user | @role> [#channel] — keep someone (or a role) out of a channel (aliases: denyaccess)",
+   "reveal [#channel] — make a hidden channel visible again",
+   "sync [#channel] — match a channel's permissions to its category (aliases: syncperms)",
+   "textlock [#channel] — stop @everyone typing in a text channel (aliases: locktext)",
+   "textunlock [#channel] — reopen a text channel (aliases: unlocktext)",
+   "voicelock [channel] — stop @everyone joining a voice channel (aliases: lockvoice, vlock)",
+   "voiceunlock [channel] — reopen a voice channel (aliases: unlockvoice, vunlock)",
+   "autopurge set #channel <every> / remove #channel / list — clear a channel automatically on a timer (pins stay) (aliases: scheduledpurge)",
+   "nuketime set #channel <every | HH:MM> [timezone] / list / status <id> / cancel <id> — wipe a channel (re-create it empty) on a schedule (aliases: nt)"
+  ]
+ },
+ {
+  "title": "Profile & Relationships",
+  "cmds": [
+   "bio [@member] / bio set <text> / bio remove — your bio (shows on your profile)",
+   "setbio <text> — set your bio",
+   "clearbio — clear your bio (aliases: removebio)",
+   "pronouns [@member] / pronouns set <text> / pronouns remove — your pronouns (aliases: pronoun, prns)",
+   "profile [@member] — someone's profile: bio, pronouns, marriage, family and rep (aliases: userprofile)",
+   "rep <@member> — give someone +1 rep (once a day) (aliases: giverep, dailyrep)",
+   "reps [@member] — someone's rep (aliases: reputation)",
+   "marry <@member> — propose to someone (aliases: propose)",
+   "adopt <@member> — adopt someone as your child",
+   "accept — say yes to a proposal or adoption (aliases: acceptmarriage)",
+   "deny — say no to a proposal or adoption (aliases: denymarriage, refuse)",
+   "divorce — end your marriage",
+   "marriage [@member] — who someone is married to (aliases: spouse, married)",
+   "edater — the newest marriages (aliases: edate, edaters)",
+   "disown <@child> — remove one of your children",
+   "emancipate — leave your parents (your children stay) (aliases: runaway)",
+   "children [@member] — someone's children (aliases: kids)",
+   "parent [@member] — someone's parents (aliases: parents)",
+   "siblings [@member] — someone's siblings (aliases: sibs)",
+   "relatives [@member] — everyone in someone's family and how they're related (aliases: relations)",
+   "relationship <@member> — how you're related to someone (aliases: rel, howrelated)",
+   "families — the biggest families (aliases: biggestfamilies)",
+   "familyname [@member] / set <name> / reset — name your family (aliases: fname)",
+   "familyblock <@member> / list / remove <@member> — stop someone proposing to or adopting you (aliases: fblock)",
+   "family [@member] [generations] / family leave — draw someone's family tree (aliases: fam, familytree, tree)"
+  ]
+ },
+ {
+  "title": "Applications",
+  "cmds": [
+   "apply <application> — fill in one of the server's applications",
+   "application create <name> / add <app> <question> / send [#channel] / channel #ch [app] / approve|deny <id> [note] / list / status <app> / … (help application for all) — build applications and review them (aliases: applications, form)",
+   "joinrequest list / accept <name|id|amount|all> / deny <name|id|all> / clear / manager <@user|@role> / managers / notifications [#channel|off] — handle members waiting for \"apply to join\" approval (aliases: joinrequests, jr)",
+   "ageverify setup / enable / disable / panel [#ch] / reviewchannel #ch / role @r / pendingrole @r / deniedrole @r / staffrole @r / age <n> / approve|decline|moreinfo|bypass|require|reset @user / status / … — age verification with private proof reviewed by staff (aliases: agegate, agecheck)"
+  ]
+ },
+ {
+  "title": "Last.fm Commands",
+  "cmds": [
+   "lastfm set <username> / login / unlink / privacy <public|server-hidden|private> / profile / status / settings / server … — link Last.fm and manage settings (aliases: lfm)",
+   "lastfminfo — how the Last.fm commands work here",
+   "fm [@member | lfm:username] — what someone is listening to",
+   "fmprofile [@member | lfm:username] — a Last.fm profile",
+   "recent [@member] [amount] [artist] — recent scrobbles (aliases: recenttracks)",
+   "topartists [period] [@member] — your top artists (7d, 1m, 3m, 6m, 12m, alltime)",
+   "topalbums [period] [@member] — your top albums (7d, 1m, 3m, 6m, 12m, alltime)",
+   "toptracks [period] [@member] — your top tracks (7d, 1m, 3m, 6m, 12m, alltime)",
+   "topgenres [@member] — your top genres from your top artists",
+   "loved [@member] — loved tracks",
+   "artist <artist> — an artist on Last.fm (with your plays) (aliases: artistinfo, artistoverview)",
+   "artistplays <artist> [@member] — how many times someone played an artist",
+   "artistalbums <artist> — an artist's top albums",
+   "artisttracks <artist> — an artist's top tracks",
+   "album <artist> | <album> — an album on Last.fm",
+   "albumplays <artist> | <album> [@member] — how many times someone played an album",
+   "albumtracks <artist> | <album> — an album's track list",
+   "cover [artist | album] — an album's cover (aliases: albumcover)",
+   "fmtrack <artist> | <track> — a track on Last.fm (aliases: trackdetails, trackinfo)",
+   "trackplays <artist> | <track> [@member] — how many times someone played a track",
+   "genre <tag> — a Last.fm genre / tag (aliases: tag)",
+   "fmspotify [artist | track] — find a track on Spotify",
+   "fmsearch <artist|album|track> — search your Last.fm library",
+   "plays [period] [@member] — scrobbles in a period (aliases: scrobbles)",
+   "pace [7d|1m|3m|6m|12m] [@member] — listening pace compared with the period before",
+   "artistpace [period] <artist> — plays per day for one artist",
+   "overview [period] [@member] — a quick summary of a period",
+   "year [year] [@member] — a calendar-year recap",
+   "albumsoftheyear [@member] — top albums this year (aliases: aoty)",
+   "milestone <number> [@member] — what your Nth scrobble was",
+   "streak [@member] — your current and longest listening streak",
+   "streakhistory [@member] — longest listening streaks",
+   "lastlistened <artist> | [track] — when you last played an artist or track",
+   "discoverydate <artist> | [track] — when you first played an artist or track (within your last 2,000 scrobbles)",
+   "discoveries [@member] — artists you found recently",
+   "gaps [@member] — artists you loved but haven't played lately",
+   "albumgaps [@member] — albums you loved but haven't played lately",
+   "trackgaps [@member] — tracks you loved but haven't played lately",
+   "iceberg [@member] — your artists from mainstream to deep cuts",
+   "receipt [period] [@member] — your top tracks as a shop receipt",
+   "chart [period] [3x3…6x6] [@member] — a collage of your top album covers (aliases: collage)",
+   "artistchart [period] [size] [@member] — a collage of your top artists",
+   "scrobble <artist> | <track> — scrobble a track to your Last.fm",
+   "unlove — unlove the track you're playing",
+   "friends — what your Last.fm friends are playing",
+   "addfriends <@member> — add a linked member as a Last.fm friend (aliases: addfriend)",
+   "removefriends <@member> — remove a Last.fm friend (aliases: removefriend)",
+   "removeallfriends — clear your Last.fm friend list",
+   "whoknows [artist] — who here has played a artist the most (aliases: wk)",
+   "whoknowsalbum [artist | album] — who here has played an album the most",
+   "whoknowstrack [artist | track] — who here has played a track the most",
+   "globalwhoknows [artist] — who of everyone has played a artist the most",
+   "globalwhoknowsalbum [artist | album] — who of everyone has played an album the most",
+   "globalwhoknowstrack [artist | track] — who of everyone has played a track the most",
+   "friendwhoknows [artist] — who of your friends has played a artist the most",
+   "friendwhoknowsalbum [artist | album] — who of your friends has played an album the most",
+   "friendwhoknowstrack [artist | track] — who of your friends has played a track the most",
+   "crown <artist> — who holds an artist's crown here",
+   "crowns [@member] — someone's Last.fm crowns here",
+   "crownleaderboard — who has the most crowns here (aliases: crownlb)",
+   "serverartists [period] — this server's top artists",
+   "serveralbums [period] — this server's top albums",
+   "servertracks [period] — this server's top tracks",
+   "scrobbleleaderboard [period] — who scrobbled the most here (aliases: scrobblelb)",
+   "timeleaderboard [period] — who listened the longest here (estimated) (aliases: timelb)",
+   "taste <@member> [@member] — compare music taste",
+   "affinity <@member> [@member] — how close two people's music taste is"
   ]
  },
  {
@@ -1151,7 +1426,8 @@
    "warnings",
    "wouldyourather",
    "ws",
-   "yomamajoke"
+   "yomamajoke",
+   "whitelist check <server id> / invite <server id> / forcecheck — (bot owners) check a server's license, make its invite, or see which servers aren't licensed (aliases: wl)"
   ]
  }
 ]
