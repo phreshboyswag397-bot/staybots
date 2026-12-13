@@ -8,6 +8,10 @@
         "text": "The bot has a new name: breathe. Same commands, same settings, nothing to set up again."
       },
       {
+        "type": "new",
+        "text": "The website moved to breathebot.best. staybot.one keeps working too."
+      },
+      {
         "type": "better",
         "text": "The website is simpler and calmer, with a commands list you can open command by command and a status page that finds your server's shard."
       }
