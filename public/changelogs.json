@@ -5,15 +5,15 @@
     "items": [
       {
         "type": "new",
-        "text": "The bot has a new name: breathe. Same commands, same settings, nothing to set up again."
+        "text": "The bot is now called breathe."
       },
       {
         "type": "new",
-        "text": "The website moved to breathebot.best. staybot.one keeps working too."
+        "text": "The website moved to breathebot.best."
       },
       {
         "type": "better",
-        "text": "The website is simpler and calmer, with a commands list you can open command by command and a status page that finds your server's shard."
+        "text": "The website has a new, simpler look."
       }
     ]
   },
@@ -23,59 +23,51 @@
     "items": [
       {
         "type": "new",
-        "text": "Confessions are here. Members post anonymously from the button on the newest confession, or with /confess."
+        "text": "Anonymous confessions, with /confess or the button."
       },
       {
         "type": "new",
-        "text": "Every confession gets its own number, so people can talk about #12 without knowing who wrote it."
+        "text": "Confession polls and replies."
       },
       {
         "type": "new",
-        "text": "You can post anonymous polls in confessions too, with 2 to 5 options that stay open for up to 7 days."
+        "text": "Staff can block, delete and filter confessions."
       },
       {
         "type": "new",
-        "text": "Replies to a confession go in a thread under it, and they stay anonymous as well."
-      },
-      {
-        "type": "new",
-        "text": "Staff can block someone from confessing, delete a confession by its number, or turn on a filter for invite links. The confession log shows who sent what."
-      },
-      {
-        "type": "new",
-        "text": "logsetup now lets you pick which logs you want, one channel each or all in one, then build them with a single button."
+        "text": "logsetup lets you pick which logs you want."
       },
       {
         "type": "better",
-        "text": "Hug, kiss, cuddle and the other actions count how many times you've done it, and come with a button to do it back."
+        "text": "Hugs and other actions keep count and have a button to do it back."
       },
       {
         "type": "better",
-        "text": "You can name people by their username or display name instead of pinging them. Moderation commands only act when the name matches exactly one person."
+        "text": "You can type someone's name instead of pinging them."
       },
       {
         "type": "better",
-        "text": "Times read the way you'd type them: 10m, 1h 30m, 2 days, or just 10 for minutes."
+        "text": "Times like 10m or 1h 30m just work."
       },
       {
         "type": "better",
-        "text": "Timezones understand cities, countries and short names like est or utc+2."
+        "text": "Timezones understand city names."
       },
       {
         "type": "better",
-        "text": "Birthdays accept dates like march 5, 5th of march or 25/12."
+        "text": "Birthdays accept dates like march 5."
       },
       {
         "type": "better",
-        "text": "Avatar, banner and user info cards have buttons to flip between each other."
+        "text": "Avatar, banner and user info have buttons to switch between them."
       },
       {
         "type": "better",
-        "text": "Booster role colors take names like hot pink or blurple, or random if you can't decide."
+        "text": "Booster role colors accept names like hot pink."
       },
       {
         "type": "better",
-        "text": "Currency conversion understands plain sentences like 100 dollars to euros."
+        "text": "Currency conversion understands plain sentences."
       }
     ]
   },
@@ -85,15 +77,15 @@
     "items": [
       {
         "type": "new",
-        "text": "staybot.one is live, with live stats straight from the bot, every command and a dashboard for your servers."
+        "text": "The website is live."
       },
       {
         "type": "better",
-        "text": "The support, commands and dashboard links in the bot now point to staybot.one and discord.gg/staybot."
+        "text": "Bot links now point to the website."
       },
       {
         "type": "fix",
-        "text": "A few messages still showed the old - prefix. They now use , like the rest of the bot."
+        "text": "Old messages with the - prefix now use , instead."
       }
     ]
   }
