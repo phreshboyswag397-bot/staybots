@@ -40,6 +40,8 @@
   /* preview */
   .preview-wrap{position:sticky;top:90px}
   .pv-bar{display:flex;gap:10px;margin-bottom:14px}
+  .phead-r.pv-bar{flex:0 0 auto;margin-bottom:0}
+  @media(max-width:760px){.phead-r.pv-bar{flex:1 1 100%}.phead-r.pv-bar .btn{flex:1}}
   .preview{background:#313338;border-radius:12px;padding:16px 18px;font-size:15px;
     border:1px solid #232428;box-shadow:0 14px 40px -20px rgba(0,0,0,.7)}
   .pv-author-line{display:flex;align-items:center;gap:9px;margin-bottom:8px}
@@ -76,12 +78,12 @@
 <div class="ambient"></div>
 <script src="/shared.js"></script>
 <main class="wrap">
-  <div class="page-head" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:18px">
-    <div><span class="eyebrow">builder</span><h1>Embeds</h1>
-      <p>Design an embed, preview it exactly as Discord renders it, then export the script for <code style="font-family:var(--font-mono);color:var(--peri)">,embed builder</code>.</p></div>
-    <div class="pv-bar">
-      <button class="btn btn-ghost" id="export">{ } Export</button>
-      <button class="btn btn-ghost" id="reset">Reset</button>
+  <div class="phead">
+    <div class="phead-l"><span class="ptile" id="tile"></span><h1>Embed builder</h1>
+      <p>Design an embed, see it the way Discord shows it, then export the script for <code style="color:var(--blush)">,embed builder</code>.</p></div>
+    <div class="phead-r pv-bar">
+      <button class="btn btn-dark" id="reset">Reset</button>
+      <button class="btn btn-primary" id="export">Export script</button>
     </div>
   </div>
 
@@ -162,7 +164,8 @@
 </main>
 
 <script>
-mountChrome('embeds');
+mountChrome();
+document.getElementById('tile').innerHTML=icon('embed',21);
 const SW=['#ffffff','#f2a9c4','#f0a07c','#7ce2b0','#a9b4f2','#7c6fd4','#ffffff','#f2c4d8','#5865F2','#e25c7a'];
 document.getElementById('swatches').innerHTML=SW.map(c=>`<div class="sw" style="background:${c}" data-c="${c}"></div>`).join('');
 const $=id=>document.getElementById(id);

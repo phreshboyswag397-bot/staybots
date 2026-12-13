@@ -7,21 +7,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <style>
-  .cl{max-width:720px;margin:0 auto 40px}
-  .cl-day{position:relative;padding:26px 0 10px}
+  .cl{max-width:760px;margin:0 0 40px}
+  .cl-day{position:relative;padding:8px 0 22px}
+  .cl-day + .cl-day{padding-top:26px}
   .cl-day + .cl-day{border-top:1px solid var(--line)}
   .cl-date{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;
     text-transform:uppercase;color:var(--txt-faint)}
   .cl-date svg{width:14px;height:14px;color:var(--pink)}
   .cl-date .latest{font-family:var(--font-body);letter-spacing:0;text-transform:none;font-size:12px;font-weight:700;
-    color:#2a0a1f;background:var(--grad);padding:2px 9px;border-radius:999px}
+    color:#2a1420;background:var(--pink);padding:2px 9px;border-radius:999px}
   .cl-title{font-family:var(--font-display);font-size:22px;font-weight:600;color:#fff;margin:8px 0 14px}
   .cl-list{list-style:none;display:flex;flex-direction:column;gap:2px}
   .cl-list li{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:baseline;padding:9px 12px;margin:0 -12px;
     border-radius:12px;color:var(--txt-dim);font-size:15px;line-height:1.55;transition:background .35s var(--ease),color .35s}
-  .cl-list li:hover{background:rgba(255,140,198,.05);color:var(--txt)}
+  .cl-list li:hover{background:var(--surface);color:var(--txt)}
   .cl-kind{justify-self:start;font-size:11.5px;font-weight:800;letter-spacing:.02em;padding:1px 8px;border-radius:999px;line-height:1.6}
-  .cl-kind.new{color:#ffc2e1;background:rgba(255,140,198,.12)}
+  .cl-kind.new{color:var(--pink);background:var(--pink-soft)}
   .cl-kind.better{color:#9ef0c4;background:rgba(110,231,168,.1)}
   .cl-kind.fix{color:#ffd99a;background:rgba(255,207,122,.1)}
   .cl-empty{color:var(--txt-faint);padding:30px 0}
@@ -32,12 +33,13 @@
 <div class="ambient"></div>
 <script src="/shared.js"></script>
 <main class="wrap">
-  <div class="page-head"><span class="eyebrow">changelog</span><h1>What's new</h1>
-    <p>Small notes on what changed in stay, newest first.</p></div>
+  <div class="phead"><div class="phead-l"><span class="ptile" id="tile"></span><h1>Changelog</h1>
+    <p>Small notes on what changed in stay, newest first.</p></div></div>
   <div class="cl" id="cl"><div class="cl-empty">Loading…</div></div>
 </main>
 <script>
-mountChrome('changelogs');
+mountChrome();
+document.getElementById('tile').innerHTML=icon('spark',21);
 const MOON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>';
 const KIND={new:'New',better:'Better',fix:'Fix'};
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');

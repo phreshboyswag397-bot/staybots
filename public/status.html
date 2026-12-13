@@ -4,80 +4,174 @@
 <title>Status · stay</title>
 <link rel="icon" type="image/png" href="/favicon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <style>
-  .status-wrap{text-align:center;padding-top:72px}
-  .status-wrap h1{font-family:var(--font-display);font-size:clamp(44px,7vw,80px);font-weight:700;
-    letter-spacing:-.03em;margin-bottom:44px}
-  .shards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,520px));gap:18px;
-    justify-content:center;text-align:left}
-  .shard{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:26px 28px}
-  .shard-h{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px}
-  .shard-h h3{font-family:var(--font-display);font-size:24px;font-weight:600}
-  .shard-h .since{display:flex;align-items:center;gap:6px;color:var(--txt-faint);font-size:13px;margin-top:6px}
-  .pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;
-    padding:6px 14px;border-radius:999px;border:1px solid rgba(67,224,138,.3);
-    background:rgba(67,224,138,.08);color:var(--green)}
-  .pill .pd{width:7px;height:7px;border-radius:50%;background:var(--green)}
-  .pill.down{border-color:rgba(226,92,122,.3);background:rgba(226,92,122,.08);color:var(--red)}
-  .pill.down .pd{background:var(--red)}
-  .smetrics{display:grid;grid-template-columns:1fr 1fr;gap:24px 20px}
-  .sm .l{font-size:13px;color:var(--txt-faint)}
-  .sm .v{font-family:var(--font-display);font-size:26px;font-weight:600;margin-top:6px;
-    display:flex;align-items:center;gap:8px}
-  .sm .v svg{color:var(--txt-dim)}
-  .sm .v .u{font-size:15px;color:var(--txt-dim);font-weight:500}
-  .note{color:var(--txt-faint);font-size:13px;margin-bottom:22px}
-  .note .amber{color:var(--amber)}
-  .skel{height:210px;border-radius:var(--r-lg);max-width:520px;margin:0 auto}
+  .idf .tag{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--txt-faint)}
+  .idf .res{font-size:13px;font-weight:700;white-space:nowrap;color:var(--pink);opacity:0;transition:opacity .25s}
+  .idf .res.on{opacity:1}.idf .res.bad{color:var(--txt-faint)}
+
+  .overall{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px 26px 20px;margin-bottom:16px}
+  .ov-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+  .ov-top h2{font-size:24px;font-weight:600;display:flex;align-items:center;gap:12px}
+  .ov-top h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(127,220,170,.14)}
+  .ov-top h2 .dot.warn{background:var(--amber);box-shadow:0 0 0 4px rgba(242,200,121,.14)}
+  .ov-top h2 .dot.down{background:var(--red);box-shadow:0 0 0 4px rgba(240,138,160,.14)}
+  .ov-top .upd{font-size:13px;color:var(--txt-faint);font-weight:600}
+  .bar{display:flex;gap:4px;height:12px}
+  .bar i{flex:1;border-radius:4px;background:var(--green);opacity:.9;transition:opacity .2s,transform .3s var(--ease)}
+  .bar i.warn{background:var(--amber)}.bar i.down{background:var(--red)}
+  .bar i:hover{opacity:1;transform:scaleY(1.25)}
+  .bar i.mine{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--pink)}
+  .bar-l{display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;color:var(--txt-faint);font-weight:600}
+  .ov-note{margin-top:14px;font-size:13px;color:var(--amber)}
+
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:46px}
+  .tile{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 20px 18px}
+  .tile .ic{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--pink);background:var(--pink-soft)}
+  .tile .ic svg{width:17px;height:17px}
+  .tile .k{font-size:13.5px;font-weight:700;color:var(--txt-dim)}
+  .tile .v{font-family:var(--font-display);font-size:30px;font-weight:600;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+  .tile .v small{font-size:20px;color:var(--txt-faint);font-weight:500}
+  .tile .s{font-size:12.5px;color:var(--txt-faint);margin-top:4px;font-weight:600}
+
+  .sh-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .sh-h h2{font-size:22px}
+  .sh-h .found{font-size:14px;color:var(--txt-dim);font-weight:600}
+  .sh-h .found b{color:var(--pink)}
+  .shards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .shard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;
+    transition:border-color .3s,background-color .3s,box-shadow .3s,transform .35s var(--ease)}
+  .shard:hover{border-color:var(--line-2);background:var(--surface-2)}
+  .shard.mine{border-color:rgba(244,167,201,.55);box-shadow:0 0 0 4px rgba(244,167,201,.08);background:var(--surface-2)}
+  .shard-t{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .shard-t b{font-family:var(--font-display);font-weight:600;font-size:17px}
+  .shard-t .you{font-size:11.5px;font-weight:800;color:#2a1420;background:var(--pink);border-radius:999px;padding:1px 8px;margin-left:8px}
+  .shard-t .d{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(127,220,170,.14)}
+  .shard-t .d.warn{background:var(--amber)}.shard-t .d.down{background:var(--red)}
+  .shard-m{display:flex;align-items:center;gap:14px;font-size:14px;font-weight:700;color:var(--txt);font-variant-numeric:tabular-nums}
+  .shard-m span{display:inline-flex;align-items:center;gap:6px}
+  .shard-m svg{width:15px;height:15px;color:var(--txt-faint)}
+  .shard-m .ping svg{color:var(--green)}
+  .shard-m .r{margin-left:auto;display:flex;gap:12px}
+  .empty{color:var(--txt-faint);padding:30px 0}
+
+  @media(max-width:1000px){.tiles{grid-template-columns:repeat(2,1fr)}.shards{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.shards{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr;gap:10px}.tile{flex-direction:column;gap:10px;padding:16px}.tile .v{font-size:24px}.overall{padding:20px 18px 16px}.ov-top h2{font-size:20px}}
 </style></head><body>
 <div class="ambient"></div>
 <script src="/shared.js"></script>
-<main class="wrap status-wrap">
-  <h1>Status</h1>
-  <div class="note" id="note"></div>
-  <div class="shards" id="shards"><div class="skel"></div></div>
+<main class="wrap">
+  <div class="phead">
+    <div class="phead-l">
+      <span class="ptile" id="tile"></span>
+      <h1>Status</h1>
+      <p>Check how stay is doing and find your server's shard.</p>
+    </div>
+    <div class="phead-r">
+      <label class="field idf"><span class="tag">ID</span>
+        <input id="sid" placeholder="Paste your server ID" inputmode="numeric" autocomplete="off" spellcheck="false">
+        <span class="res" id="sres"></span></label>
+    </div>
+  </div>
+
+  <section class="overall">
+    <div class="ov-top"><h2><span class="dot" id="odot"></span><span id="otitle">Checking on stay…</span></h2><span class="upd" id="oupd"></span></div>
+    <div class="bar" id="obar"><i style="opacity:.25"></i></div>
+    <div class="bar-l"><span id="bl">Shard 0</span><span id="br"></span></div>
+    <div class="ov-note" id="onote" hidden></div>
+  </section>
+
+  <section class="tiles">
+    <div class="tile"><span class="ic" data-i="srv"></span><div><div class="k">Servers</div><div class="v" id="t-srv">—</div><div class="s" id="t-srv-s">&nbsp;</div></div></div>
+    <div class="tile"><span class="ic" data-i="usr"></span><div><div class="k">Members</div><div class="v" id="t-usr">—</div><div class="s">across all servers</div></div></div>
+    <div class="tile"><span class="ic" data-i="pulse"></span><div><div class="k">Shards online</div><div class="v" id="t-sh">—</div><div class="s" id="t-sh-s">&nbsp;</div></div></div>
+    <div class="tile"><span class="ic" data-i="gauge"></span><div><div class="k">Latency</div><div class="v" id="t-lat">—</div><div class="s" id="t-lat-s">&nbsp;</div></div></div>
+  </section>
+
+  <div class="sh-h"><h2>Shards</h2><span class="found" id="found"></span></div>
+  <section class="shards" id="shards"><div class="skel" style="height:96px"></div><div class="skel" style="height:96px"></div></section>
 </main>
 
 <script>
-mountChrome('status');
-function ago(ms){const s=Math.max(0,Math.round((Date.now()-ms)/1000));return s<2?'0s ago':s+'s ago';}
-function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
-const REFRESH=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg>`;
-const WIFI=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>`;
-const SRV=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>`;
-const USR=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M20.5 19a5 5 0 0 0-3-4.6"/></svg>`;
+mountChrome();
+document.getElementById('tile').innerHTML=icon('pulse',21);
+const P={
+  srv:'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+  usr:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M20.5 19a5 5 0 0 0-3-4.6"/>',
+  pulse:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  gauge:'<path d="M4.5 16a8 8 0 1 1 15 0"/><path d="m12 13 3.5-3.5"/>',
+  sig:'<path d="M5 19v-3M10 19v-6M15 19v-9M20 19V7"/>'
+};
+const S=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=S(e.dataset.i));
+const $=id=>document.getElementById(id);
+const st=x=>x.status==='operational'?'':(x.status==='down'?'down':'warn');
+function since(ms){ const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+  return d?`${d} day${d>1?'s':''}`:h?`${h} hour${h>1?'s':''}`:`${Math.max(1,m)} minute${m>1?'s':''}`; }
 
+let SHARDS=[], checked=0, mine=null, first=true;
 async function load(){
-  try{
-    const s=await (await fetch('/api/status')).json();
-    document.getElementById('note').innerHTML = s.source==='rest'
-      ? 'Showing REST latency — <span class="amber">bridge unreachable'
-        + (s.bridgeError ? ': ' + esc(s.bridgeError.message
-            + (s.bridgeError.detail ? ' (' + s.bridgeError.detail + ')' : '')
-            + (s.bridgeError.status ? ' [HTTP ' + s.bridgeError.status + ']' : '')) : '')
-        + '</span>' : '';
-    const sh=s.shards||[];
-    document.getElementById('shards').innerHTML=sh.length?sh.map(x=>`
-      <div class="shard">
-        <div class="shard-h">
-          <div><h3>Shard ${x.id}</h3><div class="since">${REFRESH} ${ago(s.checkedAt||Date.now())}</div></div>
-          <span class="pill ${x.status==='operational'?'':'down'}"><span class="pd"></span>${x.status==='operational'?'Operational':'Down'}</span>
-        </div>
-        <div class="smetrics">
-          <div class="sm"><div class="l">Latency</div><div class="v">${WIFI} ${fmt(x.latency)}<span class="u">ms</span></div></div>
-          <div class="sm"><div class="l">Servers</div><div class="v">${SRV} ${fmt(x.servers)}</div></div>
-          <div class="sm"><div class="l">Users</div><div class="v">${USR} ${fmt(x.users)}</div></div>
-          ${s.uptime?`<div class="sm"><div class="l">Uptime</div><div class="v">${uptime(s.uptime)}</div></div>`:''}
-        </div>
-      </div>`).join(''):'<div style="color:var(--txt-faint)">No shards reporting. Check the bot token in <code>.env</code>.</div>';
-  }catch(e){
-    document.getElementById('shards').innerHTML='<div style="color:var(--txt-faint)">Status unavailable — couldn’t reach the API.</div>';
-  }
+  let s=null, t=null;
+  try{ s=await (await fetch('/api/status',{cache:'no-store'})).json(); }catch{}
+  try{ t=await (await fetch('/api/stats',{cache:'no-store'})).json(); }catch{}
+  SHARDS=(s&&s.shards)||[]; checked=(s&&s.checkedAt)||Date.now();
+  const up=SHARDS.filter(x=>x.status==='operational').length, n=SHARDS.length;
+  const name=(t&&t.name)||'stay';
+  // headline
+  const dot=$('odot');
+  if(!n){ $('otitle').textContent=`${name} is asleep right now`; dot.className='dot down'; }
+  else if(up===n){ $('otitle').textContent=`${name} is fully operational`; dot.className='dot'; }
+  else { $('otitle').textContent=`${name} is partly awake`; dot.className='dot warn'; }
+  $('obar').innerHTML=n?SHARDS.map(x=>`<i class="${st(x)}${mine===x.id?' mine':''}" title="Shard ${x.id} · ${x.latency}ms"></i>`).join(''):'<i class="down" style="opacity:.5"></i>';
+  $('bl').textContent=n?`Shard ${SHARDS[0].id}`:'';
+  $('br').textContent=n>1?`Shard ${SHARDS[n-1].id}`:'';
+  const note=$('onote');
+  if(s&&s.source==='rest'){ note.hidden=false; note.textContent='The bot hasn’t checked in for a bit, so these numbers come from Discord directly.'; } else note.hidden=true;
+
+  // tiles
+  const servers=t&&t.servers!=null?t.servers:SHARDS.reduce((a,x)=>a+(x.servers||0),0);
+  const users=t&&t.users!=null?t.users:SHARDS.reduce((a,x)=>a+(x.users||0),0);
+  const lats=SHARDS.map(x=>x.latency).filter(v=>v>0);
+  const avg=s&&s.avgLatency?s.avgLatency:(lats.length?Math.round(lats.reduce((a,b)=>a+b,0)/lats.length):(t&&t.latency)||0);
+  const set=(id,v,f)=>{ first?countUp($(id),v,{format:f||fmt}):($(id).textContent=(f||fmt)(v)); };
+  set('t-srv',servers); $('t-srv-s').textContent=n?`across ${n} shard${n>1?'s':''}`:'';
+  set('t-usr',users,fmtK);
+  $('t-sh').innerHTML=`${up}<small> / ${n}</small>`;
+  $('t-sh-s').textContent=s&&s.uptime?`last restart ${since(s.uptime)} ago`:'';
+  $('t-lat').textContent=avg?avg+'ms':'—';
+  $('t-lat-s').textContent=lats.length>1?`${Math.min(...lats)}ms fastest, ${Math.max(...lats)}ms slowest`:'to Discord';
+  first=false;
+  drawShards(); tickUpd();
 }
-function uptime(ms){const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
-  return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`;}
-load();setInterval(load,20000);
+function drawShards(){
+  $('shards').innerHTML=SHARDS.length?SHARDS.map(x=>`
+    <div class="shard${mine===x.id?' mine':''}" id="shard-${x.id}">
+      <div class="shard-t"><span><b>Shard ${x.id}</b>${mine===x.id?'<span class="you">your server</span>':''}</span><span class="d ${st(x)}" title="${x.status}"></span></div>
+      <div class="shard-m"><span class="ping">${S('sig')}${x.latency}ms</span>
+        <span class="r"><span title="servers">${S('srv')}${fmt(x.servers)}</span><span title="members">${S('usr')}${fmtK(x.users)}</span></span></div>
+    </div>`).join(''):'<div class="empty">No shards are reporting right now. stay may be restarting, check back in a minute.</div>';
+}
+function tickUpd(){ const s=Math.round((Date.now()-checked)/1000); $('oupd').textContent=s<10?'Updated just now':`Updated ${s<60?s+'s':Math.round(s/60)+'m'} ago`; }
+setInterval(tickUpd,5000);
+
+// which shard is my server on? (Discord: (id >> 22) % shard count)
+function findShard(){
+  const v=$('sid').value.replace(/\D/g,''), res=$('sres');
+  mine=null;
+  if(!v){ res.className='res'; $('found').innerHTML=''; }
+  else if(v.length<17||v.length>20||!SHARDS.length){ res.className='res on bad'; res.textContent=v.length<17?'keep going…':'not a server ID'; $('found').innerHTML=''; }
+  else {
+    const total=SHARDS.length; const id=Number((BigInt(v)>>22n)%BigInt(total));
+    mine=SHARDS.some(x=>x.id===id)?id:null;
+    res.className='res on'; res.textContent=`Shard ${id}`;
+    $('found').innerHTML=`Your server is on <b>Shard ${id}</b>`;
+  }
+  drawShards();
+  document.querySelectorAll('#obar i').forEach((e,i)=>e.classList.toggle('mine',SHARDS[i]&&SHARDS[i].id===mine));
+  if(mine!=null){ const el=$('shard-'+mine); el && el.getBoundingClientRect().top>innerHeight-120 && el.scrollIntoView({behavior:'smooth',block:'center'}); }
+}
+$('sid').addEventListener('input',findShard);
+load(); setInterval(load,20000);
 </script>
 </body></html>
