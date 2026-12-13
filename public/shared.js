@@ -40,7 +40,7 @@ function mountChrome(){
   document.body.insertAdjacentHTML('afterbegin',`
     <header class="nav" id="nav">
       <div class="nav-bar">
-        <a class="brand" href="/" aria-label="stay home">${LOGO}<span class="word">stay</span></a>
+        <a class="brand" href="/" aria-label="breathe home">${LOGO}<span class="word">breathe</span></a>
         <nav class="nav-links" id="navlinks" aria-label="Main"><span class="nav-ind" aria-hidden="true"></span>${links}</nav>
         <div class="nav-actions">
           <a href="${INVITE}" class="nav-cta">${DISCORD_SVG}<span>Add to Discord</span></a>
@@ -77,7 +77,7 @@ function mountChrome(){
 
   document.body.insertAdjacentHTML('beforeend',`
     <footer class="ft"><div class="wrap ft-inner">
-      <div class="ft-left"><img src="/avatar?size=64" alt=""><span><b>stay</b> · © ${new Date().getFullYear()} · sleep well</span></div>
+      <div class="ft-left"><img src="/avatar?size=64" alt=""><span><b>breathe</b> · © ${new Date().getFullYear()} · sleep well</span></div>
       <div class="ft-links">
         <a href="/commands">Commands</a><a href="/docs">Docs</a><a href="/status">Status</a>
         <a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="${SUPPORT}">Support</a><a href="${INVITE}">Invite</a>
@@ -89,9 +89,9 @@ function mountChrome(){
 // first visit of a session: a short sleepy hello while the page settles
 function mountHello(){
   if(REDUCE || document.getElementById('hello')) return;
-  let seen=false; try{ seen=!!sessionStorage.getItem('stay-seen'); sessionStorage.setItem('stay-seen','1'); }catch{}
+  let seen=false; try{ seen=!!sessionStorage.getItem('breathe-seen'); sessionStorage.setItem('breathe-seen','1'); }catch{}
   if(seen) return;
-  document.body.insertAdjacentHTML('afterbegin',`<div id="hello" aria-hidden="true"><img src="/avatar?size=256" alt=""><div class="w">stay <i>z</i><i>z</i><i>z</i></div></div>`);
+  document.body.insertAdjacentHTML('afterbegin',`<div id="hello" aria-hidden="true"><img src="/avatar?size=256" alt=""><div class="w">breathe <i>z</i><i>z</i><i>z</i></div></div>`);
   const el=document.getElementById('hello'), t0=performance.now();
   const hide=()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),600); };
   const ready=()=>setTimeout(hide, Math.max(0, 700-(performance.now()-t0)));

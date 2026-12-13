@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard · stay</title>
+<title>Dashboard · breathe</title>
 <link rel="icon" type="image/png" href="/favicon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -95,16 +95,16 @@ async function signedOut(){
   document.getElementById('main').innerHTML=`
     <div class="dash-head"><span class="eyebrow">dashboard</span>
       <h1>Sign in to manage your servers</h1>
-      <p>Connect your Discord account to configure stay across every server you manage.</p></div>
+      <p>Connect your Discord account to configure breathe across every server you manage.</p></div>
     ${banner}
     <div class="signin">
-      <div class="ic"><img src="/avatar" alt="stay" width="34" height="34"></div>
+      <div class="ic"><img src="/avatar" alt="breathe" width="34" height="34"></div>
       <h2>Continue with Discord</h2>
       <p class="scopes">We only request the <code>identify</code> and <code>guilds</code> scopes.</p>
       <button class="go" onclick="location.href='/auth/discord'">${DISCORD_ICON} Sign in with Discord</button>
       <div class="perks">
         <div class="perk">${CHECK} See servers you manage</div>
-        <div class="perk">${CHECK} Configure stay per server</div>
+        <div class="perk">${CHECK} Configure breathe per server</div>
         <div class="perk">${CHECK} Securely encrypted session cookie</div>
       </div>
     </div>`;
@@ -118,7 +118,7 @@ function signedIn(me){
   document.getElementById('main').innerHTML=`
     <div class="dash-head"><span class="eyebrow">dashboard</span>
       <h1>Your servers</h1>
-      <p>Servers where you have Manage Server permission. Pick one to configure stay.</p></div>
+      <p>Servers where you have Manage Server permission. Pick one to configure breathe.</p></div>
     <div class="userbar">
       <img src="${av}" alt=""><div><div class="un">${esc(me.user.global_name||me.user.username)}</div>
         <div class="us">@${esc(me.user.username)}</div></div>
@@ -133,7 +133,7 @@ function signedIn(me){
         <div style="min-width:0"><div class="gn">${esc(g.name)}</div>
           <div class="gr">${g.owner?'Owner':'Manager'}</div></div>
         <span class="badge ${g.botIn?'':'add'}">${g.botIn?'Configure':'Add'}</span></a>`;
-    }).join('')}</div>`:'<p class="muted">No servers found where you can manage stay.</p>'}`;
+    }).join('')}</div>`:'<p class="muted">No servers found where you can manage breathe.</p>'}`;
 }
 
 (async()=>{

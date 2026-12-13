@@ -8,8 +8,8 @@
      "title": "Introduction",
      "icon": "book",
      "landing": true,
-     "lead": "Start here to understand stay and find the right setup guide.",
-     "intro": "stay is a multi-purpose Discord bot for moderation, automation, configuration, and everyday server management.",
+     "lead": "Start here to understand breathe and find the right setup guide.",
+     "intro": "breathe is a multi-purpose Discord bot for moderation, automation, configuration, and everyday server management.",
      "callout": {
       "title": "Default prefix",
       "body": "The default server prefix is <code>,</code>. Use <code>,prefix set &lt;symbol&gt;</code> to change it for your server, or <code>,prefix self &lt;symbol&gt;</code> for a personal prefix that works everywhere."
@@ -20,7 +20,7 @@
      "title": "Changelogs",
      "icon": "rocket",
      "link": "/changelogs",
-     "lead": "Read the public release notes for stay and keep up with shipped updates."
+     "lead": "Read the public release notes for breathe and keep up with shipped updates."
     }
    ]
   },
@@ -56,8 +56,8 @@
      "title": "Fake Permissions",
      "icon": "key",
      "category": "Fake Permissions Commands",
-     "lead": "Grant permissions inside stay without touching real server roles.",
-     "intro": "Fake Permissions let a role use stay commands as if it had a Discord permission, without granting that permission on the role itself — useful for letting trusted members moderate without real admin."
+     "lead": "Grant permissions inside breathe without touching real server roles.",
+     "intro": "Fake Permissions let a role use breathe commands as if it had a Discord permission, without granting that permission on the role itself — useful for letting trusted members moderate without real admin."
     }
    ]
   },
@@ -70,7 +70,7 @@
      "icon": "gear",
      "category": "Settings Commands",
      "lead": "Set up roles, system messages, automation, counters, and other server features.",
-     "intro": "The setup commands configure stay for your server. Run <code>,setup</code> for the guided setup, or configure pieces individually below — prefix, counters, autoroles, starboard, logs and more. Most require <b>Manage Server</b>.",
+     "intro": "The setup commands configure breathe for your server. Run <code>,setup</code> for the guided setup, or configure pieces individually below — prefix, counters, autoroles, starboard, logs and more. Most require <b>Manage Server</b>.",
      "callout": {
       "title": "Quick start",
       "body": "New here? Run <code>,setup</code> to walk through the basics, then <code>,logsetup</code> to choose your logs."
@@ -114,7 +114,7 @@
      "icon": "chat",
      "category": "Responders & Commands",
      "lead": "Automatic replies to messages matching a trigger.",
-     "intro": "Set up triggers that make stay reply automatically. Triggers match inside message content, not exact full-message matches."
+     "intro": "Set up triggers that make breathe reply automatically. Triggers match inside message content, not exact full-message matches."
     },
     {
      "id": "voicemaster",
@@ -146,7 +146,7 @@
      "icon": "react",
      "category": "Filter & Automod",
      "lead": "Add emoji reactions automatically when messages contain trigger words.",
-     "intro": "Reaction Triggers let stay react automatically when a message contains a saved trigger word. Triggers are matched inside the message content, so a saved trigger reacts anywhere that word appears."
+     "intro": "Reaction Triggers let breathe react automatically when a message contains a saved trigger word. Triggers are matched inside the message content, so a saved trigger reacts anywhere that word appears."
     },
     {
      "id": "logging",

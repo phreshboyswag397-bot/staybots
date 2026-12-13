@@ -1,6 +1,6 @@
 export function legal(title, body) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — stay</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — breathe</title>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="/favicon.png?v=4"><link rel="stylesheet" href="/styles.css"></head><body><div class="ambient"></div><script src="/shared.js"></script>
     <main class="wrap" style="max-width:820px"><div class="phead"><div class="phead-l"><h1>${title}</h1></div></div>

@@ -58,7 +58,7 @@ async function guildGet({ request, env, params }) {
   const s = await env.STATS_KV.get('stats', 'json');
   if (!s || !s.guilds) return json({ error: 'The bot has not sent any server data yet.' }, { status: 503 });
   const g = s.guilds[params.id];
-  if (!g) return json({ error: 'stay is not in this server yet.' }, { status: 404 });
+  if (!g) return json({ error: 'breathe is not in this server yet.' }, { status: 404 });
   const { recent, ...guild } = g;
   return json({ guild, recent: recent || [], updatedAt: s.receivedAt, stale: Date.now() - (s.receivedAt || 0) > 6 * 60000 });
 }

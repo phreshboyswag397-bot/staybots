@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Status · stay</title>
+<title>Status · breathe</title>
 <link rel="icon" type="image/png" href="/favicon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -66,7 +66,7 @@
     <div class="phead-l">
       <span class="ptile" id="tile"></span>
       <h1>Status</h1>
-      <p>Check how stay is doing and find your server's shard.</p>
+      <p>Check how breathe is doing and find your server's shard.</p>
     </div>
     <div class="phead-r">
       <label class="field idf"><span class="tag">ID</span>
@@ -76,7 +76,7 @@
   </div>
 
   <section class="overall">
-    <div class="ov-top"><h2><span class="dot" id="odot"></span><span id="otitle">Checking on stay…</span></h2><span class="upd" id="oupd"></span></div>
+    <div class="ov-top"><h2><span class="dot" id="odot"></span><span id="otitle">Checking on breathe…</span></h2><span class="upd" id="oupd"></span></div>
     <div class="bar" id="obar"><i style="opacity:.25"></i></div>
     <div class="bar-l"><span id="bl">Shard 0</span><span id="br"></span></div>
     <div class="ov-note" id="onote" hidden></div>
@@ -117,7 +117,7 @@ async function load(){
   try{ t=await (await fetch('/api/stats',{cache:'no-store'})).json(); }catch{}
   SHARDS=(s&&s.shards)||[]; checked=(s&&s.checkedAt)||Date.now();
   const up=SHARDS.filter(x=>x.status==='operational').length, n=SHARDS.length;
-  const name=(t&&t.name)||'stay';
+  const name=(t&&t.name)||'breathe';
   // headline
   const dot=$('odot');
   if(!n){ $('otitle').textContent=`${name} is asleep right now`; dot.className='dot down'; }
@@ -150,7 +150,7 @@ function drawShards(){
       <div class="shard-t"><span><b>Shard ${x.id}</b>${mine===x.id?'<span class="you">your server</span>':''}</span><span class="d ${st(x)}" title="${x.status}"></span></div>
       <div class="shard-m"><span class="ping">${S('sig')}${x.latency}ms</span>
         <span class="r"><span title="servers">${S('srv')}${fmt(x.servers)}</span><span title="members">${S('usr')}${fmtK(x.users)}</span></span></div>
-    </div>`).join(''):'<div class="empty">No shards are reporting right now. stay may be restarting, check back in a minute.</div>';
+    </div>`).join(''):'<div class="empty">No shards are reporting right now. breathe may be restarting, check back in a minute.</div>';
 }
 function tickUpd(){ const s=Math.round((Date.now()-checked)/1000); $('oupd').textContent=s<10?'Updated just now':`Updated ${s<60?s+'s':Math.round(s/60)+'m'} ago`; }
 setInterval(tickUpd,5000);

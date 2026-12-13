@@ -27,7 +27,7 @@ export const redirect = (url, headers = {}) =>
 export async function discord(env, route) {
   const t0 = Date.now();
   const res = await fetch(API + route, {
-    headers: { Authorization: 'Bot ' + env.DISCORD_TOKEN, 'User-Agent': 'DiscordBot (https://staybot.one, 1.0) stay-site' },
+    headers: { Authorization: 'Bot ' + env.DISCORD_TOKEN, 'User-Agent': 'DiscordBot (https://breathebot.best, 1.0) breathe-site' },
   });
   const latency = Date.now() - t0;
   if (!res.ok) throw new Error('Discord API ' + res.status + ' on ' + route);
@@ -54,7 +54,7 @@ async function cached(key, ttlSec, producer, env) {
 }
 
 export function getBot(env) {
-  if (!env.DISCORD_TOKEN) return Promise.resolve({ id: env.CLIENT_ID || null, name: 'stay', avatar: null });
+  if (!env.DISCORD_TOKEN) return Promise.resolve({ id: env.CLIENT_ID || null, name: 'breathe', avatar: null });
   return cached('bot-v2', 600, async () => {
     try {
       const { data: u } = await discord(env, '/users/@me');
@@ -63,7 +63,7 @@ export function getBot(env) {
         id: u.id, name: u.global_name || u.username,
         avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${ext}` : null,
       };
-    } catch { return { id: env.CLIENT_ID || null, name: 'stay', avatar: null }; }
+    } catch { return { id: env.CLIENT_ID || null, name: 'breathe', avatar: null }; }
   }, env);
 }
 
@@ -156,6 +156,9 @@ export async function sessionCookie(env, obj) {
 }
 
 export function redirectUri(request, env) {
+  // send people back to the address they came from (breathebot.best or staybot.one)
+  const here = new URL(request.url);
+  if (here.protocol === 'https:' && /(^|\.)(breathebot\.best|staybot\.one)$/.test(here.hostname)) return here.origin + '/auth/callback';
   if (env.BASE_URL) return env.BASE_URL.replace(/\/$/, '') + '/auth/callback';
   return new URL('/auth/callback', request.url).toString();
 }
