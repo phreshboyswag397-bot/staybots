@@ -122,10 +122,10 @@
      "icon": "mic",
      "category": "VoiceMaster Commands",
      "lead": "Temporary voice channels that members manage themselves.",
-     "intro": "VoiceMaster creates a temporary voice channel when someone joins the saved Join to Create channel. The owner manages that room with VoiceMaster commands and the pinned interface.",
+     "intro": "VoiceMaster creates a temporary voice channel when someone joins the Join to Create channel. The bot pings the owner in the call's chat with everything they can do, and the Voice Interface panel has buttons for the same things.",
      "callout": {
-      "title": "Owner controls",
-      "body": "Most VoiceMaster commands only work for the current channel owner. If the owner leaves, another member can take over with <code>,vm claim</code>."
+      "title": "Lock or lockdown",
+      "body": "<code>,vc lock</code> asks how to lock it: <b>Lock</b> keeps new people out, <b>Lockdown</b> keeps admins out too. People you <code>,vc permit</code> and Gods can always get in."
      },
      "setup": {
       "title": "First-time setup",
@@ -136,6 +136,10 @@
        },
        {
         "text": "Members join the Join to Create channel to get their own room, then control it from the Voice Interface panel."
+       },
+       {
+        "text": "Gods can join any call and can't be kicked, banned or muted in calls. A Shield only protects from kicks, bans and mutes.",
+        "code": "god"
        }
       ]
      }

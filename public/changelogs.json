@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-14",
+    "title": "VoiceMaster update",
+    "items": [
+      {
+        "type": "new",
+        "text": "vc lock asks if admins should be kept out too."
+      },
+      {
+        "type": "new",
+        "text": "God and Shield."
+      },
+      {
+        "type": "new",
+        "text": "New calls get a message that explains everything."
+      },
+      {
+        "type": "better",
+        "text": "Reject is now ban."
+      },
+      {
+        "type": "better",
+        "text": "VoiceMaster menus have the blue bar."
+      },
+      {
+        "type": "removed",
+        "text": "Lockout, perma-ban, mute all, merge and pin."
+      }
+    ]
+  },
+  {
     "date": "2026-12-13",
     "title": "stay is now breathe",
     "items": [
