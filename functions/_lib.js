@@ -72,31 +72,53 @@ export async function clientId(env) {
 }
 
 export function getServers(env) {
-  if (!env.DISCORD_TOKEN) return Promise.resolve(null);
-  return cached('servers-v2', 60, async () => {
-    const guilds = [];
-    let after = null, latency = 0;
-    for (let page = 0; page < 25; page++) {
-      const r = await discord(env, '/users/@me/guilds?with_counts=true&limit=200' + (after ? '&after=' + after : ''));
-      latency = r.latency;
-      guilds.push(...r.data);
-      if (r.data.length < 200) break;
-      after = r.data[r.data.length - 1].id;
+  if (!env.DISCORD_TOKEN && !env.STATS_KV) return Promise.resolve(null);
+  return cached('servers-v3', 60, async () => {
+    // 1) Every server the bot itself reports (it pushes them every 2 minutes, straight
+    //    from Discord's gateway, so this is the full and current list).
+    const byId = new Map();
+    let pushedGuilds = 0, pushedUsers = 0;
+    try {
+      const s = env.STATS_KV && await env.STATS_KV.get('stats', 'json');
+      if (s && Date.now() - (s.receivedAt || 0) < 30 * 60000) {
+        pushedGuilds = s.totalGuilds || 0; pushedUsers = s.totalUsers || 0;
+        for (const g of Object.values(s.guilds || {})) {
+          if (g && g.id) byId.set(g.id, { id: g.id, name: g.name || '', members: g.members || 0, icon: g.icon || null });
+        }
+      }
+    } catch {}
+    // 2) Discord's REST list. It can come back short (it has been returning far fewer
+    //    servers than the bot is in), so it only fills in servers the bot didn't send.
+    let latency = 0, shards = null;
+    if (env.DISCORD_TOKEN) {
+      try {
+        let after = null;
+        for (let page = 0; page < 25; page++) {
+          const r = await discord(env, '/users/@me/guilds?with_counts=true&limit=200' + (after ? '&after=' + after : ''));
+          latency = r.latency;
+          for (const g of r.data) {
+            if (byId.has(g.id)) continue;
+            byId.set(g.id, {
+              id: g.id, name: g.name, members: g.approximate_member_count || 0,
+              icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.${g.icon.startsWith('a_') ? 'gif' : 'png'}?size=128` : null,
+            });
+          }
+          if (r.data.length < 200) break;
+          after = r.data[r.data.length - 1].id;
+        }
+      } catch {}
+      try { shards = (await discord(env, '/gateway/bot')).data.shards; } catch {}
     }
-    let shards = null;
-    try { shards = (await discord(env, '/gateway/bot')).data.shards; } catch {}
+    const all = [...byId.values()];
     return {
-      totalGuilds: guilds.length,
-      totalUsers: guilds.reduce((n, g) => n + (g.approximate_member_count || 0), 0),
+      totalGuilds: Math.max(all.length, pushedGuilds),
+      totalUsers: Math.max(all.reduce((n, g) => n + (g.members || 0), 0), pushedUsers),
       latency, shards,
-      ids: guilds.map(g => g.id),
-      servers: guilds
-        .filter(g => (g.approximate_member_count || 0) >= 50)
-        .sort((a, b) => b.approximate_member_count - a.approximate_member_count)
-        .map(g => ({
-          name: g.name, members: g.approximate_member_count,
-          icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.${g.icon.startsWith('a_') ? 'gif' : 'png'}?size=128` : null,
-        })),
+      ids: all.map(g => g.id),
+      servers: all
+        .filter(g => g.members >= 50)
+        .sort((x, y) => y.members - x.members)
+        .map(g => ({ name: g.name, members: g.members, icon: g.icon })),
     };
   }, env);
 }

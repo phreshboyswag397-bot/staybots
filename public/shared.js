@@ -32,6 +32,27 @@ function typewriter(el, text, opts){
 }
 async function typeSequence(parts, opts){ for(const p of parts){ await typewriter(p.el, p.text, {speed:opts&&opts.speed, delay:p.delay||0}); } }
 
+// the night sky behind every page (styles in .ambient): drifting glows, a few
+// layers of stars, and a shooting star that starts somewhere new each time
+function mountSky(){
+  const sky=document.querySelector('.ambient');
+  if(!sky || sky.dataset.sky) return; sky.dataset.sky='1';
+  const R=Math.random, cols=['255,255,255','228,231,255','206,212,255','222,208,255'];
+  const layer=(n,min,max)=>Array.from({length:n},()=>{
+    const y=R()*100, a=(.4+R()*.6)*(1-y/170);
+    return `${(R()*100).toFixed(2)}vw ${y.toFixed(2)}vh 0 ${(min+R()*(max-min)).toFixed(2)}px rgba(${cols[(R()*cols.length)|0]},${a.toFixed(2)})`;
+  }).join(',');
+  sky.innerHTML=`<i class="au au1"></i><i class="au au2"></i><i class="au au3"></i>`
+    +`<i class="st st1" style="box-shadow:${layer(110,0,.35)}"></i>`
+    +`<i class="st st2" style="box-shadow:${layer(45,.35,.8)}"></i>`
+    +`<i class="st st3" style="box-shadow:${layer(16,.8,1.3)}"></i>`
+    +`<i class="shoot"></i>`;
+  const sh=sky.querySelector('.shoot');
+  sh.addEventListener('animationiteration',()=>{ sh.style.left=(45+R()*50)+'vw'; sh.style.top=(4+R()*30)+'vh'; });
+}
+mountSky();
+if(!document.querySelector('.ambient')) document.addEventListener('DOMContentLoaded',mountSky,{once:true});
+
 function mountChrome(){
   mountHello();
   const here = location.pathname.replace(/\/$/,'') || '/';

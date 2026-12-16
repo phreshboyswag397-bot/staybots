@@ -8,6 +8,7 @@ import * as config from './functions/api/config.js';
 import * as me from './functions/api/me.js';
 import * as guildEvents from './functions/api/guild/[id]/events.js';
 import * as avatar from './functions/avatar.js';
+import * as favicon from './functions/favicon.js';
 import * as invite from './functions/invite.js';
 import * as support from './functions/support.js';
 import * as privacy from './functions/privacy.js';
@@ -29,7 +30,7 @@ async function pushPost({ request, env }) {
   if (!env.STATS_KV) return json({ error: 'STATS_KV binding missing' }, { status: 500 });
   let s; try { s = await request.json(); } catch { return json({ error: 'bad json' }, { status: 400 }); }
   const guilds = {};
-  for (const g of (Array.isArray(s.guilds) ? s.guilds : []).slice(0, 200)) {
+  for (const g of (Array.isArray(s.guilds) ? s.guilds : []).slice(0, 5000)) {
     const id = str(g.id, 25); if (!/^\d{15,25}$/.test(id)) continue;
     const icon = typeof g.icon === 'string' && g.icon.startsWith('https://cdn.discordapp.com/icons/') ? str(g.icon, 200) : null;
     guilds[id] = {
@@ -77,6 +78,7 @@ const ROUTES = [
   [/^\/api\/guild\/(?<id>\d+)\/events\/?$/, guildEvents],
   [/^\/api\/guild\/(?<id>\d+)\/?$/, guild],
   [/^\/avatar\/?$/, avatar],
+  [/^\/favicon\.svg$/, favicon],
   [/^\/invite\/?$/, invite],
   [/^\/support\/?$/, support],
   [/^\/privacy\/?$/, privacy],

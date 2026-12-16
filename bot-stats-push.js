@@ -76,7 +76,7 @@
         totalGuilds: client.guilds.cache.size,
         totalUsers: client.guilds.cache.reduce((n, g) => n + (g.memberCount || 0), 0),
         uptime: client.uptime, shards, commands,
-        guilds: [...client.guilds.cache.values()].slice(0, 200).map(snapshot),
+        guilds: [...client.guilds.cache.values()].map(snapshot),
       };
       const res = await fetch(PUSH_URL, {
         method: 'POST',

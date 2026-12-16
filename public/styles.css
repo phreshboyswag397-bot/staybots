@@ -37,7 +37,8 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:96px;background:var(--bg)}
-body{background:var(--bg);color:var(--txt);font-family:var(--font-body);font-size:15.5px;font-weight:500;
+/* body stays see-through so the night sky (.ambient) shows behind the page */
+body{background:transparent;color:var(--txt);font-family:var(--font-body);font-size:15.5px;font-weight:500;
   line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;position:relative;min-height:100vh;
   -webkit-tap-highlight-color:transparent}
 html,body{max-width:100%;overflow-x:clip}
@@ -56,27 +57,46 @@ img[src^="/avatar"]{border-radius:50%;object-fit:cover}
 ::-webkit-scrollbar-thumb{background:#2a2a46;border-radius:10px;border:2px solid var(--bg)}
 ::-webkit-scrollbar-thumb:hover{background:#3a3a60}
 
-/* ── quiet night sky behind everything ── */
-.ambient{position:fixed;inset:0;z-index:-2;pointer-events:none;
+/* ── night sky behind everything ──
+   a deep indigo-to-black gradient, slow drifting aurora glows, stars that
+   twinkle, a shooting star now and then, and a little grain so it never
+   looks flat. shared.js fills it in (mountSky). */
+.ambient{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;
   background:
-    radial-gradient(900px 420px at 50% -120px, rgba(159,168,255,.11), transparent 70%),
-    radial-gradient(700px 500px at 100% 0%, rgba(167,139,250,.07), transparent 70%),
-    var(--bg)}
-.ambient::before,.ambient::after{content:'';position:absolute;inset:0 0 auto 0;height:720px;
-  -webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
-.ambient::before{opacity:.55;background-image:
-  radial-gradient(1px 1px at 8% 12%,#e6e9ff,transparent),radial-gradient(1px 1px at 22% 30%,#e6e9ff,transparent),
-  radial-gradient(1.4px 1.4px at 35% 8%,#fff,transparent),radial-gradient(1px 1px at 48% 22%,#e6e9ff,transparent),
-  radial-gradient(1px 1px at 63% 6%,#e6e9ff,transparent),radial-gradient(1.4px 1.4px at 77% 26%,#fff,transparent),
-  radial-gradient(1px 1px at 90% 10%,#e6e9ff,transparent),radial-gradient(1px 1px at 14% 48%,#e6e9ff,transparent),
-  radial-gradient(1px 1px at 84% 44%,#e6e9ff,transparent),radial-gradient(1px 1px at 56% 40%,#e6e9ff,transparent)}
-.ambient::after{opacity:0;background-image:
-  radial-gradient(1.2px 1.2px at 17% 20%,#fff,transparent),radial-gradient(1px 1px at 41% 14%,#e6e9ff,transparent),
-  radial-gradient(1.2px 1.2px at 70% 16%,#fff,transparent),radial-gradient(1px 1px at 95% 34%,#e6e9ff,transparent),
-  radial-gradient(1px 1px at 4% 36%,#e6e9ff,transparent),radial-gradient(1.2px 1.2px at 30% 52%,#fff,transparent),
-  radial-gradient(1px 1px at 66% 50%,#e6e9ff,transparent)}
-@media(prefers-reduced-motion:no-preference){.ambient::after{animation:twinkle-sky 7s ease-in-out infinite}}
-@keyframes twinkle-sky{0%,100%{opacity:0}50%{opacity:.7}}
+    radial-gradient(1100px 620px at 50% -200px, rgba(125,138,255,.18), transparent 68%),
+    linear-gradient(180deg,#12122e 0%,#0e0e20 40%,#0a0a16 100%)}
+.ambient .au{position:absolute;border-radius:50%;will-change:transform}
+.ambient .au1{width:75vmax;height:75vmax;left:-30vmax;top:-34vmax;
+  background:radial-gradient(closest-side,rgba(111,134,255,.22),rgba(111,134,255,.06) 55%,transparent)}
+.ambient .au2{width:62vmax;height:62vmax;right:-26vmax;top:8vh;
+  background:radial-gradient(closest-side,rgba(167,139,250,.17),rgba(167,139,250,.04) 60%,transparent)}
+.ambient .au3{width:58vmax;height:58vmax;left:18vw;bottom:-40vmax;
+  background:radial-gradient(closest-side,rgba(96,165,250,.10),transparent)}
+.ambient .st{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%}
+.ambient .shoot{position:absolute;top:14vh;left:72vw;width:150px;height:1.5px;border-radius:2px;opacity:0;
+  transform-origin:0 50%;transform:rotate(-20deg);
+  background:linear-gradient(90deg,#fff,rgba(199,204,255,.55) 25%,transparent);filter:drop-shadow(0 0 4px rgba(199,204,255,.8))}
+/* soft vignette + film grain */
+.ambient::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 120% 90% at 50% 40%,transparent 55%,rgba(4,4,12,.55))}
+.ambient::after{content:'';position:absolute;inset:-50%;opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+@media(prefers-reduced-motion:no-preference){
+  .ambient .au1{animation:au-1 26s ease-in-out infinite alternate}
+  .ambient .au2{animation:au-2 32s ease-in-out infinite alternate}
+  .ambient .au3{animation:au-3 38s ease-in-out infinite alternate}
+  .ambient .st2{animation:tw 5.5s ease-in-out infinite}
+  .ambient .st3{animation:tw 8s ease-in-out 1.6s infinite}
+  .ambient .shoot{animation:shoot 13s linear 3s infinite}
+}
+@keyframes au-1{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(9vw,5vh,0) scale(1.12)}100%{transform:translate3d(16vw,-2vh,0) scale(.96)}}
+@keyframes au-2{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-10vw,9vh,0) scale(1.1)}100%{transform:translate3d(-4vw,18vh,0) scale(1.02)}}
+@keyframes au-3{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-14vw,-10vh,0) scale(1.15)}}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes shoot{
+  0%{opacity:0;transform:translate3d(0,0,0) rotate(-20deg) scaleX(.4)}
+  1.2%{opacity:1;transform:translate3d(-60px,22px,0) rotate(-20deg) scaleX(1)}
+  7%{opacity:0;transform:translate3d(-560px,204px,0) rotate(-20deg) scaleX(.7)}
+  100%{opacity:0;transform:translate3d(-560px,204px,0) rotate(-20deg)}}
 
 /* ── buttons ── */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--font-body);font-weight:700;
