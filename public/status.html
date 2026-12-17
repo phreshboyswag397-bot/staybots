@@ -4,171 +4,155 @@
 <title>Status · breathe</title>
 <link rel="icon" type="image/png" sizes="64x64" href="/avatar?size=64"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <style>
-  .idf .tag{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--txt-faint)}
-  .idf .res{font-size:13px;font-weight:700;white-space:nowrap;color:var(--pink);opacity:0;transition:opacity .25s}
-  .idf .res.on{opacity:1}.idf .res.bad{color:var(--txt-faint)}
+  .overall{display:flex;align-items:center;justify-content:center;gap:10px;margin:-16px 0 40px;font-size:14px;color:var(--txt-dim)}
+  .overall .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(74,222,128,.12)}
+  .overall .dot.warn{background:var(--amber);box-shadow:0 0 0 4px rgba(251,191,36,.12)}
+  .overall .dot.down{background:var(--red);box-shadow:0 0 0 4px rgba(248,113,113,.12)}
+  .overall .upd{color:var(--txt-faint)}
 
-  .overall{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px 26px 20px;margin-bottom:16px}
-  .ov-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-  .ov-top h2{font-size:24px;font-weight:600;display:flex;align-items:center;gap:12px}
-  .ov-top h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(127,220,170,.14)}
-  .ov-top h2 .dot.warn{background:var(--amber);box-shadow:0 0 0 4px rgba(242,200,121,.14)}
-  .ov-top h2 .dot.down{background:var(--red);box-shadow:0 0 0 4px rgba(240,138,160,.14)}
-  .ov-top .upd{font-size:13px;color:var(--txt-faint);font-weight:600}
-  .bar{display:flex;gap:4px;height:12px}
-  .bar i{flex:1;border-radius:4px;background:var(--green);opacity:.9;transition:opacity .2s,transform .3s var(--ease)}
-  .bar i.warn{background:var(--amber)}.bar i.down{background:var(--red)}
-  .bar i:hover{opacity:1;transform:scaleY(1.25)}
-  .bar i.mine{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--pink)}
-  .bar-l{display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;color:var(--txt-faint);font-weight:600}
-  .ov-note{margin-top:14px;font-size:13px;color:var(--amber)}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;overflow:hidden}
+  .tile .k{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt-faint)}
+  .tile .v{font-size:30px;font-weight:600;letter-spacing:-.04em;line-height:1.1;margin-top:14px;font-variant-numeric:tabular-nums;color:#fff}
+  .tile .v small{font-size:14px;font-weight:500;letter-spacing:0;color:var(--txt-faint);margin-left:2px}
+  .spark{display:block;width:100%;height:46px;margin-top:16px;overflow:visible}
+  .spark .ln{fill:none;stroke:#8f9aff;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+  .spark .ar{stroke:none}
 
-  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:46px}
-  .tile{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 20px 18px}
-  .tile .ic{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--pink);background:var(--pink-soft)}
-  .tile .ic svg{width:17px;height:17px}
-  .tile .k{font-size:13.5px;font-weight:700;color:var(--txt-dim)}
-  .tile .v{font-family:var(--font-display);font-size:30px;font-weight:600;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
-  .tile .v small{font-size:20px;color:var(--txt-faint);font-weight:500}
-  .tile .s{font-size:12.5px;color:var(--txt-faint);margin-top:4px;font-weight:600}
-
-  .sh-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
-  .sh-h h2{font-size:22px}
-  .sh-h .found{font-size:14px;color:var(--txt-dim);font-weight:600}
-  .sh-h .found b{color:var(--pink)}
-  .shards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-  .shard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;
-    transition:border-color .3s,background-color .3s,box-shadow .3s,transform .35s var(--ease)}
-  .shard:hover{border-color:var(--line-2);background:var(--surface-2)}
-  .shard.mine{border-color:rgba(159,168,255,.55);box-shadow:0 0 0 4px rgba(159,168,255,.08);background:var(--surface-2)}
-  .shard-t{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-  .shard-t b{font-family:var(--font-display);font-weight:600;font-size:17px}
-  .shard-t .you{font-size:11.5px;font-weight:800;color:#12122a;background:var(--pink);border-radius:999px;padding:1px 8px;margin-left:8px}
-  .shard-t .d{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(127,220,170,.14)}
-  .shard-t .d.warn{background:var(--amber)}.shard-t .d.down{background:var(--red)}
-  .shard-m{display:flex;align-items:center;gap:14px;font-size:14px;font-weight:700;color:var(--txt);font-variant-numeric:tabular-nums}
-  .shard-m span{display:inline-flex;align-items:center;gap:6px}
-  .shard-m svg{width:15px;height:15px;color:var(--txt-faint)}
-  .shard-m .ping svg{color:var(--green)}
-  .shard-m .r{margin-left:auto;display:flex;gap:12px}
+  .sh-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:54px 0 16px}
+  .sh-h h2{font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .sh-h .cnt{font-size:13px;color:var(--txt-dim)}
+  .sh-h .cnt b{color:#fff;font-weight:600}
+  .shards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .shard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;
+    transition:border-color .3s,background-color .3s,box-shadow .3s}
+  .shard:hover{border-color:var(--line-2)}
+  .shard.mine{border-color:rgba(143,154,255,.55);box-shadow:0 0 0 4px rgba(143,154,255,.07)}
+  .shard-t{display:flex;align-items:center;gap:10px}
+  .shard-t b{font-size:15px;font-weight:600;letter-spacing:-.02em}
+  .shard-t .st{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--txt-dim)}
+  .shard-t .st i{width:6px;height:6px;border-radius:50%;background:var(--green)}
+  .shard-t .st i.warn{background:var(--amber)}.shard-t .st i.down{background:var(--red)}
+  .shard-t .you{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--accent);border-radius:999px;padding:1px 8px}
+  .shard-t .lat{margin-left:auto;font-family:var(--font-mono);font-size:12px;color:var(--txt-dim)}
+  .shard-m{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:12.5px;color:var(--txt-faint)}
+  .shard-m b{font-family:var(--font-mono);font-weight:500;color:#fff;margin-right:4px}
   .empty{color:var(--txt-faint);padding:30px 0}
 
-  @media(max-width:1000px){.tiles{grid-template-columns:repeat(2,1fr)}.shards{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:560px){.shards{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr;gap:10px}.tile{flex-direction:column;gap:10px;padding:16px}.tile .v{font-size:24px}.overall{padding:20px 18px 16px}.ov-top h2{font-size:20px}}
+  .idf{max-width:440px}
+  .idf .tag{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;color:var(--txt-faint)}
+  .idf .res{font-size:13px;font-weight:600;white-space:nowrap;color:var(--pink);opacity:0;transition:opacity .25s}
+  .idf .res.on{opacity:1}.idf .res.bad{color:var(--txt-faint)}
+
+  @media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:600px){.shards{grid-template-columns:1fr}.tiles{gap:10px}.tile{padding:18px 16px 14px}.tile .v{font-size:24px}}
 </style></head><body>
 <div class="ambient"></div>
 <script src="/shared.js"></script>
 <main class="wrap">
   <div class="phead">
     <div class="phead-l">
-      <span class="ptile" id="tile"></span>
       <h1>Status</h1>
-      <p>Check how breathe is doing and find your server's shard.</p>
+      <p>Live health of breathe and its shards. Paste your server ID to find yours.</p>
     </div>
     <div class="phead-r">
       <label class="field idf"><span class="tag">ID</span>
-        <input id="sid" placeholder="Paste your server ID" inputmode="numeric" autocomplete="off" spellcheck="false">
+        <input id="sid" placeholder="Your server ID" inputmode="numeric" autocomplete="off" spellcheck="false">
         <span class="res" id="sres"></span></label>
     </div>
   </div>
 
-  <section class="overall">
-    <div class="ov-top"><h2><span class="dot" id="odot"></span><span id="otitle">Checking on breathe…</span></h2><span class="upd" id="oupd"></span></div>
-    <div class="bar" id="obar"><i style="opacity:.25"></i></div>
-    <div class="bar-l"><span id="bl">Shard 0</span><span id="br"></span></div>
-    <div class="ov-note" id="onote" hidden></div>
+  <div class="overall"><span class="dot" id="odot"></span><span id="otitle">Checking on breathe…</span><span class="upd" id="oupd"></span></div>
+
+  <section class="tiles" id="tiles">
+    <div class="skel" style="height:150px"></div><div class="skel" style="height:150px"></div><div class="skel" style="height:150px"></div><div class="skel" style="height:150px"></div>
   </section>
 
-  <section class="tiles">
-    <div class="tile"><span class="ic" data-i="srv"></span><div><div class="k">Servers</div><div class="v" id="t-srv">—</div><div class="s" id="t-srv-s">&nbsp;</div></div></div>
-    <div class="tile"><span class="ic" data-i="usr"></span><div><div class="k">Members</div><div class="v" id="t-usr">—</div><div class="s">across all servers</div></div></div>
-    <div class="tile"><span class="ic" data-i="pulse"></span><div><div class="k">Shards online</div><div class="v" id="t-sh">—</div><div class="s" id="t-sh-s">&nbsp;</div></div></div>
-    <div class="tile"><span class="ic" data-i="gauge"></span><div><div class="k">Latency</div><div class="v" id="t-lat">—</div><div class="s" id="t-lat-s">&nbsp;</div></div></div>
-  </section>
-
-  <div class="sh-h"><h2>Shards</h2><span class="found" id="found"></span></div>
-  <section class="shards" id="shards"><div class="skel" style="height:96px"></div><div class="skel" style="height:96px"></div></section>
+  <div class="sh-h"><h2>Shards</h2><span class="cnt" id="cnt"></span></div>
+  <section class="shards" id="shards"><div class="skel" style="height:96px"></div></section>
 </main>
 
 <script>
 mountChrome();
-document.getElementById('tile').innerHTML=icon('pulse',21);
-const P={
-  srv:'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
-  usr:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M20.5 19a5 5 0 0 0-3-4.6"/>',
-  pulse:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
-  gauge:'<path d="M4.5 16a8 8 0 1 1 15 0"/><path d="m12 13 3.5-3.5"/>',
-  sig:'<path d="M5 19v-3M10 19v-6M15 19v-9M20 19V7"/>'
-};
-const S=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
-document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=S(e.dataset.i));
 const $=id=>document.getElementById(id);
 const st=x=>x.status==='operational'?'':(x.status==='down'?'down':'warn');
-function since(ms){ const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
-  return d?`${d} day${d>1?'s':''}`:h?`${h} hour${h>1?'s':''}`:`${Math.max(1,m)} minute${m>1?'s':''}`; }
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-let SHARDS=[], checked=0, mine=null, first=true;
+function dur(ms){ const s=Math.max(0,Math.floor((ms||0)/1000)), d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
+  return d?`${d}d${h?' '+h+'h':''}`:h?`${h}h${m?' '+m+'m':''}`:`${Math.max(1,m)}m`; }
+function mem(b){ if(b==null) return null; const g=b/1073741824; return g>=1?[g.toFixed(1),'GB']:[Math.round(b/1048576),'MB']; }
+
+// small smooth line + soft fill, drawn from the last couple of hours
+let gid=0;
+function spark(vals){
+  vals=vals.filter(v=>v!=null&&isFinite(v));
+  if(vals.length<2) vals=[vals[0]||0, vals[0]||0];
+  const W=200,H=46,min=Math.min(...vals),max=Math.max(...vals),span=max-min||1;
+  const pts=vals.map((v,i)=>[i/(vals.length-1)*W, H-4-((v-min)/span)*(H-10)]);
+  let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[i-1]||pts[i], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||p2;
+    const c1=[p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6], c2=[p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6];
+    d+=` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)},${c2[0].toFixed(1)} ${c2[1].toFixed(1)},${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  const id='g'+(++gid);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f9aff" stop-opacity=".22"/><stop offset="1" stop-color="#8f9aff" stop-opacity="0"/></linearGradient></defs>
+    <path class="ar" d="${d} L${W} ${H} L0 ${H} Z" fill="url(#${id})"/><path class="ln" d="${d}" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const tile=(k,v,unit,vals)=>`<div class="tile"><div class="k">${k}</div><div class="v">${esc(v)}${unit?`<small>${unit}</small>`:''}</div>${spark(vals)}</div>`;
+
+let SHARDS=[], checked=0, mine=null, uptime=0;
 async function load(){
   let s=null, t=null;
   try{ s=await (await fetch('/api/status',{cache:'no-store'})).json(); }catch{}
   try{ t=await (await fetch('/api/stats',{cache:'no-store'})).json(); }catch{}
-  SHARDS=(s&&s.shards)||[]; checked=(s&&s.checkedAt)||Date.now();
+  SHARDS=(s&&s.shards)||[]; checked=(s&&s.checkedAt)||Date.now(); uptime=(s&&s.uptime)||(t&&t.uptime)||0;
   const up=SHARDS.filter(x=>x.status==='operational').length, n=SHARDS.length;
   const name=(t&&t.name)||'breathe';
-  // headline
-  const dot=$('odot');
-  if(!n){ $('otitle').textContent=`${name} is asleep right now`; dot.className='dot down'; }
-  else if(up===n){ $('otitle').textContent=`${name} is fully operational`; dot.className='dot'; }
-  else { $('otitle').textContent=`${name} is partly awake`; dot.className='dot warn'; }
-  $('obar').innerHTML=n?SHARDS.map(x=>`<i class="${st(x)}${mine===x.id?' mine':''}" title="Shard ${x.id} · ${x.latency}ms"></i>`).join(''):'<i class="down" style="opacity:.5"></i>';
-  $('bl').textContent=n?`Shard ${SHARDS[0].id}`:'';
-  $('br').textContent=n>1?`Shard ${SHARDS[n-1].id}`:'';
-  const note=$('onote');
-  if(s&&s.source==='rest'){ note.hidden=false; note.textContent='The bot hasn’t checked in for a bit, so these numbers come from Discord directly.'; } else note.hidden=true;
+  if(!n){ $('otitle').textContent=`${name} is offline right now`; $('odot').className='dot down'; }
+  else if(up===n){ $('otitle').textContent='All systems operational'; $('odot').className='dot'; }
+  else { $('otitle').textContent=`${n-up} of ${n} shards having trouble`; $('odot').className='dot warn'; }
 
-  // tiles
-  const servers=t&&t.servers!=null?t.servers:SHARDS.reduce((a,x)=>a+(x.servers||0),0);
-  const users=t&&t.users!=null?t.users:SHARDS.reduce((a,x)=>a+(x.users||0),0);
-  const lats=SHARDS.map(x=>x.latency).filter(v=>v>0);
-  const avg=s&&s.avgLatency?s.avgLatency:(lats.length?Math.round(lats.reduce((a,b)=>a+b,0)/lats.length):(t&&t.latency)||0);
-  const set=(id,v,f)=>{ first?countUp($(id),v,{format:f||fmt}):($(id).textContent=(f||fmt)(v)); };
-  set('t-srv',servers); $('t-srv-s').textContent=n?`across ${n} shard${n>1?'s':''}`:'';
-  set('t-usr',users,fmtK);
-  $('t-sh').innerHTML=`${up}<small> / ${n}</small>`;
-  $('t-sh-s').textContent=s&&s.uptime?`last restart ${since(s.uptime)} ago`:'';
-  $('t-lat').textContent=avg?avg+'ms':'—';
-  $('t-lat-s').textContent=lats.length>1?`${Math.min(...lats)}ms fastest, ${Math.max(...lats)}ms slowest`:'to Discord';
-  first=false;
+  const H=(s&&s.history)||[];
+  const col=k=>H.map(p=>p[k]);
+  const lat=s&&s.avgLatency?s.avgLatency:(t&&t.latency)||0;
+  const tiles=[tile('Latency',lat||'—',lat?'ms':'',[...col('lat'),lat])];
+  if(s&&s.cpu!=null) tiles.push(tile('CPU',s.cpu<10?s.cpu.toFixed(1):Math.round(s.cpu),'%',[...col('cpu'),s.cpu]));
+  else tiles.push(tile('Servers',fmt((t&&t.servers)||(s&&s.totalGuilds)||0),'',[...col('srv'),(t&&t.servers)]));
+  const m=mem(s&&s.memory);
+  if(m) tiles.push(tile('Memory',m[0],m[1],[...col('mem'),s.memory]));
+  else tiles.push(tile('Members',fmtK((t&&t.users)||(s&&s.totalUsers)||0),'',[...col('usr'),(t&&t.users)]));
+  tiles.push(tile('Uptime',uptime?dur(uptime):'—','',[...col('up'),uptime]));
+  $('tiles').innerHTML=tiles.join('');
+  $('cnt').innerHTML=n?`<b>${up}/${n}</b> online`:'';
   drawShards(); tickUpd();
 }
 function drawShards(){
   $('shards').innerHTML=SHARDS.length?SHARDS.map(x=>`
     <div class="shard${mine===x.id?' mine':''}" id="shard-${x.id}">
-      <div class="shard-t"><span><b>Shard ${x.id}</b>${mine===x.id?'<span class="you">your server</span>':''}</span><span class="d ${st(x)}" title="${x.status}"></span></div>
-      <div class="shard-m"><span class="ping">${S('sig')}${x.latency}ms</span>
-        <span class="r"><span title="servers">${S('srv')}${fmt(x.servers)}</span><span title="members">${S('usr')}${fmtK(x.users)}</span></span></div>
+      <div class="shard-t"><b>Shard ${x.id}</b><span class="st"><i class="${st(x)}"></i>${x.status==='operational'?'Operational':'Degraded'}</span>
+        ${mine===x.id?'<span class="you">your server</span>':''}<span class="lat">Latency ${x.latency}ms</span></div>
+      <div class="shard-m"><span><b>${fmt(x.servers)}</b>servers</span><span><b>${fmt(x.users)}</b>members</span>${uptime?`<span><b>${dur(uptime)}</b>uptime</span>`:''}</div>
     </div>`).join(''):'<div class="empty">No shards are reporting right now. breathe may be restarting, check back in a minute.</div>';
 }
-function tickUpd(){ const s=Math.round((Date.now()-checked)/1000); $('oupd').textContent=s<10?'Updated just now':`Updated ${s<60?s+'s':Math.round(s/60)+'m'} ago`; }
+function tickUpd(){ const s=Math.round((Date.now()-checked)/1000); $('oupd').textContent='· '+(s<10?'updated just now':`updated ${s<60?s+'s':Math.round(s/60)+'m'} ago`); }
 setInterval(tickUpd,5000);
 
 // which shard is my server on? (Discord: (id >> 22) % shard count)
 function findShard(){
   const v=$('sid').value.replace(/\D/g,''), res=$('sres');
   mine=null;
-  if(!v){ res.className='res'; $('found').innerHTML=''; }
-  else if(v.length<17||v.length>20||!SHARDS.length){ res.className='res on bad'; res.textContent=v.length<17?'keep going…':'not a server ID'; $('found').innerHTML=''; }
+  if(!v){ res.className='res'; }
+  else if(v.length<17||v.length>20||!SHARDS.length){ res.className='res on bad'; res.textContent=v.length<17?'keep going…':'not a server ID'; }
   else {
-    const total=SHARDS.length; const id=Number((BigInt(v)>>22n)%BigInt(total));
+    const id=Number((BigInt(v)>>22n)%BigInt(SHARDS.length));
     mine=SHARDS.some(x=>x.id===id)?id:null;
     res.className='res on'; res.textContent=`Shard ${id}`;
-    $('found').innerHTML=`Your server is on <b>Shard ${id}</b>`;
   }
   drawShards();
-  document.querySelectorAll('#obar i').forEach((e,i)=>e.classList.toggle('mine',SHARDS[i]&&SHARDS[i].id===mine));
   if(mine!=null){ const el=$('shard-'+mine); el && el.getBoundingClientRect().top>innerHeight-120 && el.scrollIntoView({behavior:'smooth',block:'center'}); }
 }
 $('sid').addEventListener('input',findShard);

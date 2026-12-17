@@ -1,5 +1,5 @@
-// shared chrome: nav + footer injected so every page stays in sync
-const LOGO = `<img src="/avatar?size=96" alt="" width="36" height="36">`;
+// shared chrome: nav + footer injected so every page stays in sync, plus the click sound
+const LOGO = `<span class="logo"><img src="/avatar?size=96" alt="" width="30" height="30"></span>`;
 const INVITE = '/invite';
 const SUPPORT = '/support';
 const NAV = [['Commands','/commands'],['Status','/status'],['Docs','/docs'],['Embeds','/embeds'],['Changelogs','/changelogs'],['Dashboard','/dashboard']];
@@ -32,38 +32,63 @@ function typewriter(el, text, opts){
 }
 async function typeSequence(parts, opts){ for(const p of parts){ await typewriter(p.el, p.text, {speed:opts&&opts.speed, delay:p.delay||0}); } }
 
-// the night sky behind every page (styles in .ambient): drifting glows, a few
-// layers of stars, and a shooting star that starts somewhere new each time
-function mountSky(){
-  const sky=document.querySelector('.ambient');
-  if(!sky || sky.dataset.sky) return; sky.dataset.sky='1';
-  const R=Math.random, cols=['255,255,255','228,231,255','206,212,255','222,208,255'];
-  const layer=(n,min,max)=>Array.from({length:n},()=>{
-    const y=R()*100, a=(.4+R()*.6)*(1-y/170);
-    return `${(R()*100).toFixed(2)}vw ${y.toFixed(2)}vh 0 ${(min+R()*(max-min)).toFixed(2)}px rgba(${cols[(R()*cols.length)|0]},${a.toFixed(2)})`;
-  }).join(',');
-  sky.innerHTML=`<i class="au au1"></i><i class="au au2"></i><i class="au au3"></i>`
-    +`<i class="st st1" style="box-shadow:${layer(110,0,.35)}"></i>`
-    +`<i class="st st2" style="box-shadow:${layer(45,.35,.8)}"></i>`
-    +`<i class="st st3" style="box-shadow:${layer(16,.8,1.3)}"></i>`
-    +`<i class="shoot"></i>`;
-  const sh=sky.querySelector('.shoot');
-  sh.addEventListener('animationiteration',()=>{ sh.style.left=(45+R()*50)+'vw'; sh.style.top=(4+R()*30)+'vh'; });
-}
-mountSky();
-if(!document.querySelector('.ambient')) document.addEventListener('DOMContentLoaded',mountSky,{once:true});
+// the background is plain CSS now (.ambient); kept so older pages can still call it
+function mountSky(){}
+
+// ── click sound on anything you can click ──
+// The sound is fetched once and played through Web Audio so it starts instantly
+// and can overlap on fast clicks. The very first click (before it's decoded)
+// falls back to a plain <audio>.
+const CLICK=(()=>{
+  const URL_='/click.mp3', VOL=.5;
+  let ctx=null, buf=null, bytes=null, tag=null;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  try{ fetch(URL_).then(r=>r.ok?r.arrayBuffer():null).then(a=>{ bytes=a; }).catch(()=>{}); }catch{}
+  function decode(){
+    if(!AC||buf||!bytes||!ctx) return;
+    const a=bytes; bytes=null;
+    try{ const p=ctx.decodeAudioData(a,b=>{buf=b;},()=>{}); p&&p.then&&p.then(b=>{buf=b;},()=>{}); }catch{}
+  }
+  function play(){
+    try{
+      if(AC && !ctx) ctx=new AC();
+      if(ctx && ctx.state==='suspended') ctx.resume();
+      decode();
+      if(ctx && buf){
+        const src=ctx.createBufferSource(), g=ctx.createGain();
+        g.gain.value=VOL; src.buffer=buf; src.connect(g); g.connect(ctx.destination); src.start(0);
+        return;
+      }
+      tag=tag||new Audio(URL_); tag.volume=VOL; tag.currentTime=0; tag.play().catch(()=>{});
+    }catch{}
+  }
+  const CLICKABLE='a[href],button,[role="button"],[role="tab"],summary,label,select,input[type="checkbox"],input[type="radio"],input[type="submit"],input[type="button"],[data-click]';
+  function isClickable(el){
+    for(let n=el, i=0; n && n!==document.body && i<6; n=n.parentElement, i++){
+      if(n.nodeType!==1) continue;
+      if(n.matches && n.matches(CLICKABLE)) return !n.disabled;
+      if(getComputedStyle(n).cursor==='pointer') return true;
+    }
+    return false;
+  }
+  addEventListener('pointerdown',e=>{ if(e.button===0 && e.isPrimary!==false && isClickable(e.target)) play(); },{capture:true,passive:true});
+  // keyboard presses on buttons and links (Enter / Space)
+  addEventListener('click',e=>{ if(e.detail===0 && isClickable(e.target)) play(); },{capture:true,passive:true});
+  return {play};
+})();
 
 function mountChrome(){
-  mountHello();
   const here = location.pathname.replace(/\/$/,'') || '/';
   const isOn = h => h==='/' ? here==='/' : (here===h || here.startsWith(h+'/'));
   const links = NAV.map(([t,h])=>`<a href="${h}" class="nl${isOn(h)?' on':''}"${isOn(h)?' aria-current="page"':''}>${t}</a>`).join('');
+  const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
   document.body.insertAdjacentHTML('afterbegin',`
     <header class="nav" id="nav">
       <div class="nav-bar">
         <a class="brand" href="/" aria-label="breathe home">${LOGO}<span class="word">breathe</span></a>
-        <nav class="nav-links" id="navlinks" aria-label="Main"><span class="nav-ind" aria-hidden="true"></span>${links}</nav>
+        <nav class="nav-links" id="navlinks" aria-label="Main">${links}</nav>
         <div class="nav-actions">
+          <a href="${SUPPORT}" class="nav-ghost">Support ${ARROW}</a>
           <a href="${INVITE}" class="nav-cta">${DISCORD_SVG}<span>Add to Discord</span></a>
           <button class="nav-burger" id="navburger" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button>
         </div>
@@ -74,16 +99,12 @@ function mountChrome(){
       <div class="sheet-foot"><a href="${SUPPORT}" class="ghost">Support server</a><a href="${INVITE}" class="nav-cta">${DISCORD_SVG}<span>Add to Discord</span></a></div>
     </div>`);
 
-  // soft pill that follows the hovered link and rests on the current page
-  const nav=document.getElementById('navlinks'), ind=nav.querySelector('.nav-ind');
-  const moveTo=a=>{ if(!a){ ind.style.opacity='0'; return; }
-    ind.style.opacity='1'; ind.style.width=a.offsetWidth+'px'; ind.style.transform=`translateX(${a.offsetLeft}px)`; };
-  const current=()=>nav.querySelector('.nl.on');
-  requestAnimationFrame(()=>{ ind.style.transition='none'; moveTo(current()); requestAnimationFrame(()=>ind.style.transition=''); });
-  nav.querySelectorAll('.nl').forEach(a=>a.addEventListener('mouseenter',()=>{ nav.classList.add('hovering'); moveTo(a); }));
-  nav.addEventListener('mouseleave',()=>{ nav.classList.remove('hovering'); moveTo(current()); });
-  addEventListener('resize',()=>moveTo(current()));
-  document.fonts && document.fonts.ready.then(()=>moveTo(current()));
+  // small mono label above each page title (e.g. COMMANDS), unless the page set its own
+  document.querySelectorAll('.phead').forEach(ph=>{
+    if(ph.querySelector('.kicker')) return;
+    const h=ph.querySelector('h1'); if(!h) return;
+    h.insertAdjacentHTML('beforebegin',`<div class="kicker">${(ph.dataset.kicker||h.textContent).trim()}</div>`);
+  });
 
   const navEl=document.getElementById('nav');
   const onScroll=()=>navEl.classList.toggle('scrolled', scrollY>8);
@@ -98,27 +119,17 @@ function mountChrome(){
 
   document.body.insertAdjacentHTML('beforeend',`
     <footer class="ft"><div class="wrap ft-inner">
-      <div class="ft-left"><img src="/avatar?size=64" alt=""><span><b>breathe</b> · © ${new Date().getFullYear()} · sleep well</span></div>
+      <div class="ft-left"><span>breathe © ${new Date().getFullYear()}</span></div>
       <div class="ft-links">
-        <a href="/commands">Commands</a><a href="/docs">Docs</a><a href="/status">Status</a>
-        <a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="${SUPPORT}">Support</a><a href="${INVITE}">Invite</a>
+        <a href="${SUPPORT}">Discord</a><a href="/commands">Commands</a><a href="/status">Status</a><a href="/docs">Docs</a>
+        <a href="/changelogs">Changelogs</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
       </div>
     </div></footer>`);
   wireLeave();
 }
 
-// first visit of a session: a short sleepy hello while the page settles
-function mountHello(){
-  if(REDUCE || document.getElementById('hello')) return;
-  let seen=false; try{ seen=!!sessionStorage.getItem('breathe-seen'); sessionStorage.setItem('breathe-seen','1'); }catch{}
-  if(seen) return;
-  document.body.insertAdjacentHTML('afterbegin',`<div id="hello" aria-hidden="true"><img src="/avatar?size=256" alt=""><div class="w">breathe <i>z</i><i>z</i><i>z</i></div></div>`);
-  const el=document.getElementById('hello'), t0=performance.now();
-  const hide=()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),600); };
-  const ready=()=>setTimeout(hide, Math.max(0, 700-(performance.now()-t0)));
-  if(document.readyState==='complete') ready(); else addEventListener('load',ready,{once:true});
-  setTimeout(hide,2500);
-}
+// the old first-visit hello screen is gone (the site is simpler now); kept as a no-op
+function mountHello(){}
 
 // leaving through an on-site link: fade the page out softly, then go
 function wireLeave(){

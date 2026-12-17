@@ -4,7 +4,9 @@ export async function onRequestGet({ env }) {
   try {
     const s = await botStats(env);
     return json({ operational: s.operational, shards: s.shards, avgLatency: s.avgLatency,
-      uptime: s.uptime, source: 'gateway', checkedAt: s.checkedAt || Date.now() });
+      uptime: s.uptime, cpu: s.cpu ?? null, memory: s.memory ?? null,
+      totalGuilds: s.totalGuilds, totalUsers: s.totalUsers, history: s.history || [],
+      source: 'gateway', checkedAt: s.checkedAt || Date.now() });
   } catch (e) { bridgeError = { message: e.message, ...(e.diag || {}) }; }
   try {
     const c = await getServers(env);

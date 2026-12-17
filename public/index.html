@@ -4,87 +4,68 @@
 <title>breathe</title>
 <link rel="icon" type="image/png" sizes="64x64" href="/avatar?size=64"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5">
 <link rel="apple-touch-icon" href="/avatar?size=256">
-<meta name="description" content="A cozy Discord bot for moderation, antinuke, voice channels and fun.">
+<meta name="description" content="A Discord bot for moderation, antinuke, voice channels and fun.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <style>
   /* ── hero ── */
-  .hero{position:relative;text-align:center;max-width:1000px;margin:0 auto;padding:64px 0 34px}
-  /* a slow glow behind the title that breathes in and out */
-  .hero::before{content:'';position:absolute;left:50%;top:10px;width:min(860px,100%);height:440px;z-index:-1;pointer-events:none;
-    transform:translateX(-50%);background:radial-gradient(closest-side,rgba(130,142,255,.16),rgba(167,139,250,.06) 60%,transparent)}
-  @media(prefers-reduced-motion:no-preference){.hero::before{animation:breathe-in 9s ease-in-out infinite}}
-  @keyframes breathe-in{0%,100%{transform:translateX(-50%) scale(.9);opacity:.75}50%{transform:translateX(-50%) scale(1.08);opacity:1}}
-  .mascot{position:relative;width:96px;height:96px;margin:0 auto 30px}
-  .mascot img{width:100%;height:100%;border-radius:50%;display:block;
-    box-shadow:0 0 0 4px rgba(159,168,255,.16),0 24px 60px -18px rgba(139,124,246,.6);animation:bob 5s ease-in-out infinite}
-  .mascot .zz{position:absolute;right:-18px;top:-6px;font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--blush);
-    opacity:0;animation:zz 3.6s ease-out infinite}
-  .mascot .zz:nth-of-type(2){animation-delay:1.2s;font-size:19px}
-  .mascot .zz:nth-of-type(3){animation-delay:2.4s;font-size:24px}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  @keyframes zz{0%{opacity:0;transform:translate(0,10px) rotate(-8deg)}25%{opacity:.9}100%{opacity:0;transform:translate(26px,-38px) rotate(10deg)}}
-  .hero-title{text-wrap:balance;font-family:var(--font-display);font-weight:600;font-size:clamp(34px,5.6vw,62px);line-height:1.06;letter-spacing:-.025em;color:#fff}
-  .hero-title .soft{color:var(--pink)}
-  .hero-sub{color:var(--txt-dim);font-size:clamp(15.5px,1.5vw,18px);line-height:1.65;max-width:560px;margin:22px auto 32px}
-  .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-  .hero-stats{color:var(--txt-faint);font-size:14px;font-weight:600;margin-top:26px}
-  .hero-stats b{color:var(--txt);font-weight:800}
+  .hero{position:relative;text-align:center;max-width:1100px;margin:0 auto;padding:92px 0 0}
+  .hero-title{text-wrap:balance;font-family:var(--font-display);font-weight:700;font-size:clamp(38px,6vw,64px);line-height:1.04;
+    letter-spacing:-.05em;color:#fff}
+  .hero-title .soft{background:linear-gradient(100deg,#c9cfff 0%,#9ba7ff 45%,#a78bfa 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-sub{color:var(--txt-dim);font-size:clamp(15.5px,1.5vw,18px);line-height:1.7;max-width:620px;margin:28px auto 36px;text-wrap:balance}
+  .hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  /* live numbers under the buttons */
+  .hstats{display:flex;justify-content:center;margin:62px auto 0;max-width:720px}
+  .hstat{flex:1;padding:0 18px;text-align:center}
+  .hstat+.hstat{border-left:1px solid var(--line-2)}
+  .hstat .v{font-size:clamp(28px,3.6vw,40px);font-weight:600;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}
+  .hstat .k{font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--txt-faint);margin-top:12px}
+  /* dotted wave under the hero (drawn on a canvas, full width) */
+  .wave{position:relative;left:50%;width:100vw;margin-left:-50vw;height:300px;margin-top:-40px;pointer-events:none;
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
+  .wave canvas{display:block;width:100%;height:100%}
 
   /* server marquee */
-  .marquee{margin:22px auto 10px;max-width:1000px;overflow:hidden;padding:6px 0;
+  .marquee{margin:-70px auto 0;max-width:1000px;position:relative;overflow:hidden;padding:6px 0;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
   .marquee-track{display:flex;gap:30px;width:max-content;animation:scroll 40s linear infinite}
   .marquee:hover .marquee-track{animation-play-state:paused}
   @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   .srv{display:flex;align-items:center;gap:10px;flex:0 0 auto;opacity:.75;transition:opacity .2s}
   .srv:hover{opacity:1}
-  .srv .ava{width:30px;height:30px;border-radius:50%;flex:0 0 30px;object-fit:cover;background:var(--surface-3);display:grid;place-items:center;
-    font-weight:800;color:var(--pink);font-size:13px;border:1px solid var(--line)}
-  .srv .nm{font-weight:700;font-size:13.5px;color:var(--txt);white-space:nowrap;line-height:1.1}
+  .srv .ava{width:30px;height:30px;border-radius:9px;flex:0 0 30px;object-fit:cover;background:var(--surface-3);display:grid;place-items:center;
+    font-weight:600;color:var(--txt-dim);font-size:13px;border:1px solid var(--line)}
+  .srv .nm{font-weight:500;font-size:13.5px;color:var(--txt);white-space:nowrap;line-height:1.1}
   .srv .mc{font-size:11.5px;color:var(--txt-faint);margin-top:1px;white-space:nowrap}
   .marquee.loading{height:34px}
 
-  /* section heads */
-  .sec{padding:70px 0 0}
-  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 30px;flex-wrap:wrap;margin-bottom:26px}
-  .sec-head h2{font-size:clamp(26px,3.2vw,34px);font-weight:600;letter-spacing:-.02em;margin-top:8px}
-  .sec-head p{color:var(--txt-dim);font-size:15px;max-width:420px}
-
-  /* live tiles */
-  .live-pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--txt-dim);
-    border:1px solid var(--line-2);border-radius:999px;padding:6px 13px;background:var(--surface)}
-  .live-pill i{width:8px;height:8px;border-radius:50%;background:var(--txt-faint)}
-  .live-pill.on i{background:var(--green);box-shadow:0 0 0 3px rgba(127,220,170,.16)}
-  .live-pill.off i{background:var(--amber)}
-  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-  .tile{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 20px 18px}
-  .tile .ic{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--pink);background:var(--pink-soft)}
-  .tile .ic svg{width:17px;height:17px}
-  .tile .k{font-size:13.5px;font-weight:700;color:var(--txt-dim)}
-  .tile .v{font-family:var(--font-display);font-size:30px;font-weight:600;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
-  .tile .s{font-size:12.5px;color:var(--txt-faint);margin-top:4px;font-weight:600}
+  /* section heads: mono label, big title, a line of text */
+  .sec{padding:120px 0 0}
+  .sec-head{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:44px}
+  .sec-head h2{font-size:clamp(30px,4.2vw,46px);font-weight:700;letter-spacing:-.045em;margin-top:18px}
+  .sec-head p{color:var(--txt-dim);font-size:15.5px;max-width:540px;margin-top:16px}
 
   /* showcase: tabs on the left, one Discord window on the right */
   .show{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:center}
   .show-tabs{display:flex;flex-direction:column;gap:10px}
-  .stab{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;padding:16px 18px;border-radius:18px;cursor:pointer;
+  .stab{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;padding:16px 18px;border-radius:14px;cursor:pointer;
     background:none;border:1px solid transparent;transition:background .3s,border-color .3s}
   .stab:hover{background:var(--surface)}
   .stab.on{background:var(--surface);border-color:var(--line-2)}
   .stab .ic{flex:0 0 36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--txt-faint);background:var(--surface-2);
     border:1px solid var(--line);transition:color .3s,background .3s}
-  .stab.on .ic{color:var(--pink);background:var(--pink-soft);border-color:rgba(159,168,255,.2)}
+  .stab.on .ic{color:#fff;background:var(--surface-3);border-color:var(--line-2)}
   .stab .ic svg{width:18px;height:18px}
-  .stab b{display:block;font-family:var(--font-display);font-weight:600;font-size:17px;color:var(--txt-dim);transition:color .3s}
+  .stab b{display:block;font-family:var(--font-display);font-weight:600;font-size:16px;letter-spacing:-.02em;color:var(--txt-dim);transition:color .3s}
   .stab.on b{color:#fff}
   .stab .d{display:block;color:var(--txt-faint);font-size:14px;line-height:1.55;margin-top:2px}
   .stab .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
   .stab.on .more{grid-template-rows:1fr}
   .stab .more>span{overflow:hidden;display:flex;flex-wrap:wrap;gap:6px}
   .stab .more>span::before{content:'';flex-basis:100%;height:6px}
-  .stab code{font-size:12px;color:var(--blush);background:var(--surface-3);border-radius:7px;padding:3px 8px}
+  .stab code{font-size:12px;color:var(--txt-dim);background:var(--surface-3);border:1px solid var(--line);border-radius:7px;padding:2px 8px}
   .show-stage{display:grid}
   .show-stage>.dc-win{grid-area:1/1;transition:opacity .45s ease,transform .55s var(--ease),visibility 0s 0s}
   .show-stage>.dc-win.off{opacity:0;visibility:hidden;transform:translateY(10px) scale(.99);pointer-events:none;
@@ -156,7 +137,7 @@
   .dc-msg time{font-size:12px;color:var(--dc-mut);font-weight:500}
   .dc-msg .tx{color:var(--dc-txt);font-size:15px;word-wrap:break-word}
   .mention{background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:3px;padding:0 2px;font-weight:500}
-  .dc-code{font-family:'JetBrains Mono',Consolas,monospace;font-size:.85em;background:#2b2d31;border:1px solid #1e1f22;border-radius:4px;padding:0 3px}
+  .dc-code{font-family:'Geist Mono',Consolas,monospace;font-size:.85em;background:#2b2d31;border:1px solid #1e1f22;border-radius:4px;padding:0 3px}
 
   /* classic embed (ban / timeout / warn notice) */
   .dc-embed{position:relative;display:grid;grid-template-columns:1fr auto;gap:8px 16px;max-width:430px;margin-top:4px;
@@ -255,19 +236,19 @@
 
   /* feature cards */
   .bento{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-  .bento-card{display:flex;flex-direction:column;border-radius:22px;padding:22px;background:var(--surface);border:1px solid var(--line);
+  .bento-card{display:flex;flex-direction:column;border-radius:16px;padding:24px;background:var(--surface);border:1px solid var(--line);
     transition:border-color .3s,background-color .3s}
   .bento-card:hover{border-color:var(--line-2)}
   .bento-card .bc-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
-  .bento-card .bc-ic{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;color:var(--pink);background:var(--pink-soft)}
+  .bento-card .bc-ic{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;color:var(--txt);background:var(--surface-3);border:1px solid var(--line)}
   .bento-card .bc-ic svg{width:17px;height:17px}
-  .bento-card h3{font-size:18px;font-weight:600;color:#fff}
-  .bento-card .new{margin-left:auto;font-size:11px;font-weight:800;color:#12122a;background:var(--pink);padding:2px 9px;border-radius:999px}
+  .bento-card h3{font-size:17px;font-weight:600;letter-spacing:-.02em;color:#fff}
+  .bento-card .new{margin-left:auto;font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--txt-dim);border:1px solid var(--line-2);padding:2px 8px;border-radius:999px}
   .bento-card p{color:var(--txt-dim);font-size:14.5px;line-height:1.6;margin:4px 0 16px}
   .bento-card .stage{position:relative;flex:1;min-height:180px;border-radius:14px;overflow:hidden;background:#2b2d31;border:1px solid rgba(255,255,255,.05);
     font-family:'Noto Sans','gg sans',Helvetica,Arial,sans-serif;color:#dbdee1}
-  .bento-card .go{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:14px;font-weight:700;color:var(--txt-dim);transition:color .2s,gap .3s var(--ease)}
-  .bento-card .go:hover{color:var(--pink);gap:9px}
+  .bento-card .go{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:14px;font-weight:500;color:var(--txt-dim);transition:color .2s,gap .3s var(--ease)}
+  .bento-card .go:hover{color:#fff;gap:9px}
   /* confessions */
   .cf-stage{padding:12px 14px}
   .cf-head{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#f2f3f5;padding-bottom:10px;border-bottom:1px solid #3f4147;margin-bottom:12px}
@@ -328,30 +309,17 @@
   .log-build{align-self:flex-start;margin-top:4px}
   .hug-stage{background:radial-gradient(120% 90% at 50% 100%,rgba(139,124,246,.16),transparent 60%),#2b2d31}
   .more-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;justify-content:center}
-  .more-row a{font-size:13.5px;font-weight:700;color:var(--txt-dim);padding:8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);
+  .more-row a{font-size:13.5px;font-weight:500;color:var(--txt-dim);padding:8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);
     transition:color .2s,border-color .2s,background .2s}
   .more-row a:hover{color:#fff;border-color:var(--line-2);background:var(--surface-2)}
 
-  /* goodnight */
-  .night{position:relative;margin:80px 0 0;border-radius:28px;overflow:hidden;isolation:isolate;padding:64px 24px 70px;text-align:center;
-    border:1px solid var(--line-2);
-    background:radial-gradient(80% 70% at 50% 115%,rgba(139,124,246,.24),transparent 65%),linear-gradient(180deg,#111120,#17172b)}
-  .night-sky{position:absolute;inset:0;z-index:-1;pointer-events:none}
-  .night-sky i{position:absolute;width:2px;height:2px;border-radius:50%;background:#e8ebff;opacity:.5;animation:twinkle var(--d,4s) ease-in-out var(--delay,0s) infinite}
-  @keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.8}}
-  .night-moon{position:absolute;top:38px;right:9%;width:64px;height:64px;z-index:-1;filter:drop-shadow(0 0 24px rgba(200,205,255,.35))}
-  .night-moon i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 40%,#f6f7ff,#d9dcff 60%,#b9bfff);
-    -webkit-mask:radial-gradient(circle at 74% 30%,transparent 0 24px,#000 25px);mask:radial-gradient(circle at 74% 30%,transparent 0 24px,#000 25px)}
-  .night-inner{position:relative;max-width:560px;margin:0 auto}
-  .night-mascot{width:76px;height:76px;margin:0 auto 22px}
-  .night-mascot img{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 4px rgba(159,168,255,.16);animation:bob 5s ease-in-out infinite}
-  .night h2{font-size:clamp(26px,3.6vw,38px);font-weight:600;letter-spacing:-.02em;line-height:1.12;margin-bottom:12px}
-  .night h2 .m{color:var(--pink)}
-  .night p{color:var(--txt-dim);font-size:15.5px;line-height:1.6;margin-bottom:26px}
-  .night p b{color:#fff}
+  /* closing call to action */
+  .endcta{text-align:center;padding:140px 0 10px}
+  .endcta h2{font-size:clamp(32px,5vw,56px);font-weight:700;letter-spacing:-.05em;line-height:1.04;text-wrap:balance}
+  .endcta h2 .soft{background:linear-gradient(100deg,#c9cfff 0%,#9ba7ff 45%,#a78bfa 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .endcta p{color:var(--txt-dim);font-size:16px;margin:20px auto 34px;max-width:480px}
 
   @media(max-width:1000px){
-    .tiles{grid-template-columns:repeat(2,1fr)}
     .show{grid-template-columns:1fr;gap:18px}
     .show-tabs{flex-direction:row;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}
     .show-tabs::-webkit-scrollbar{display:none}
@@ -361,50 +329,38 @@
     .stab b{font-size:15px}
   }
   @media(max-width:640px){
-    .hero{padding-top:40px}
-    .tiles{grid-template-columns:1fr 1fr;gap:10px}
-    .tile{padding:16px;flex-direction:column;gap:10px}
-    .tile .v{font-size:24px}
+    .hero{padding-top:56px}
+    .hstats{margin-top:46px}.hstat{padding:0 8px}
+    .wave{height:220px}
+    .sec{padding-top:90px}
     .bento{grid-template-columns:1fr}
-    .night{padding:52px 18px 56px;border-radius:22px}
-    .night-moon{width:44px;height:44px;top:20px;right:7%}
-    .night-moon i{-webkit-mask:radial-gradient(circle at 74% 30%,transparent 0 16px,#000 17px);mask:radial-gradient(circle at 74% 30%,transparent 0 16px,#000 17px)}
   }
-  @media(prefers-reduced-motion:reduce){.mascot img,.night-mascot img,.marquee-track{animation:none}}
+  @media(prefers-reduced-motion:reduce){.marquee-track{animation:none}}
 </style></head><body>
 <div class="ambient"></div>
 <script src="/shared.js"></script>
 <main class="wrap">
   <section class="hero">
-    <div class="mascot" aria-hidden="true"><img src="/avatar?size=256" alt=""><span class="zz">z</span><span class="zz">z</span><span class="zz">Z</span></div>
     <h1 class="hero-title">Add breathe to your server,<br><span class="soft">so you can relax and take a breath.</span></h1>
-    <p class="hero-sub">Moderation, antinuke, voice channels and a whole lot of fun in one cozy bot. Set it up once and let breathe keep watch.</p>
+    <p class="hero-sub">Moderation, antinuke, voice channels and a whole lot of fun in one bot. Set it up once and let breathe keep watch.</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="/invite"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.02.06.03.09.02 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/></svg> Add to Discord</a>
-      <a class="btn btn-dark" href="/commands">View commands</a>
+      <a class="btn btn-primary" href="/invite"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.02.06.03.09.02 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/></svg>Add to Discord</a>
+      <a class="btn btn-dark" href="/commands">Browse commands <span class="arr">→</span></a>
     </div>
-    <p class="hero-stats">Looking after <b id="s-guilds">…</b> servers and <b id="s-users">…</b> members</p>
+    <div class="hstats">
+      <div class="hstat"><div class="v" id="h-servers">—</div><div class="k">Servers</div></div>
+      <div class="hstat"><div class="v" id="h-users">—</div><div class="k">Members</div></div>
+      <div class="hstat"><div class="v" id="h-cmds">—</div><div class="k">Commands</div></div>
+    </div>
   </section>
+  <div class="wave" aria-hidden="true"><canvas id="wave"></canvas></div>
 
   <div class="marquee loading" id="marquee"></div>
 
-  <section class="sec" id="stats">
-    <div class="sec-head">
-      <div><span class="eyebrow">Live from the bot</span><h2>How breathe is doing</h2></div>
-      <span class="live-pill" id="st-pill"><i></i><span id="st-state">checking…</span></span>
-    </div>
-    <div class="tiles rv-auto">
-      <div class="tile"><span class="ic" data-i="srv"></span><div><div class="k">Servers</div><div class="v" id="st-servers">—</div><div class="s">using breathe</div></div></div>
-      <div class="tile"><span class="ic" data-i="usr"></span><div><div class="k">Members</div><div class="v" id="st-users">—</div><div class="s">across all servers</div></div></div>
-      <div class="tile"><span class="ic" data-i="cmd"></span><div><div class="k">Commands</div><div class="v" id="st-cmds">—</div><div class="s">ready to use</div></div></div>
-      <div class="tile"><span class="ic" data-i="gauge"></span><div><div class="k">Latency</div><div class="v" id="st-ping">—</div><div class="s">to Discord</div></div></div>
-    </div>
-  </section>
-
   <section class="sec" id="showcase">
     <div class="sec-head">
-      <div><span class="eyebrow">In Discord</span><h2>See breathe at work</h2></div>
-      <p>Real commands and the same replies breathe sends in your server, played out the way they look in Discord.</p>
+      <span class="eyebrow">In Discord</span><h2>See breathe at work</h2>
+      <p>Real commands and the replies breathe sends, the way they look in Discord.</p>
     </div>
     <div class="show rv-auto">
       <div class="show-tabs" role="tablist">
@@ -519,7 +475,7 @@
 
   <section class="sec" id="features">
     <div class="sec-head">
-      <div><span class="eyebrow">Features</span><h2>Little things that make it cozy</h2></div>
+      <span class="eyebrow">Features</span><h2>The little things</h2>
       <p>A few of the newer things breathe does. Tap the hug button, it counts.</p>
     </div>
     <div class="bento">
@@ -584,17 +540,13 @@
     </div>
   </section>
 
-  <section class="night rv-auto" id="goodnight">
-    <div class="night-sky" id="night-sky" aria-hidden="true"></div>
-    <div class="night-moon" aria-hidden="true"><i></i></div>
-    <div class="night-inner">
-      <div class="night-mascot" aria-hidden="true"><img src="/avatar?size=256" alt=""></div>
-      <h2>Let breathe watch your server<br><span class="m">and get some sleep.</span></h2>
-      <p>It's keeping watch over <b id="night-servers">plenty of</b> servers tonight. Yours could be next.</p>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="/invite">Add to Discord</a>
-        <a class="btn btn-dark" href="/docs">Read the guides</a>
-      </div>
+  <section class="endcta rv-auto">
+    <span class="eyebrow">Get started</span>
+    <h2 style="margin-top:18px">Add breathe,<br><span class="soft">then take a breath.</span></h2>
+    <p>Quick to set up, and already looking after <b id="end-servers">plenty of</b> servers.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="/invite">Add to Discord</a>
+      <a class="btn btn-dark" href="/docs">Read the docs <span class="arr">→</span></a>
     </div>
   </section>
 </main>
@@ -885,28 +837,57 @@ function typeInto(el,text,speed,done){ let i=0; el.classList.remove('ph'); el.te
     });
   }
 
-  // goodnight: stars + how many servers breathe watches tonight
-  const sky=document.getElementById('night-sky');
-  if(sky) sky.innerHTML=Array.from({length:48},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*68).toFixed(1)}%;--d:${(2+Math.random()*4).toFixed(1)}s;--delay:${(-Math.random()*5).toFixed(1)}s;transform:scale(${(.6+Math.random()*1.3).toFixed(2)})"></i>`).join('');
 })();
 
-// ── live numbers (hero line + tiles), refreshed every 30s ──
+// ── live numbers under the hero, refreshed every 30s ──
 (function(){
   const $=id=>document.getElementById(id);
   let first=true;
   async function load(){
     let s=null; try{ s=await (await fetch('/api/stats',{cache:'no-store'})).json(); }catch{}
-    const on=!!(s && s.servers!=null);
-    $('st-pill').className='live-pill '+(on?'on':'off'); $('st-state').textContent=on?'online':'resting';
     if(!s) return;
-    const set=(id,v,f)=>{ if(v==null||!$(id)) return; first?countUp($(id),v,{format:f||fmt,delay:250}):($(id).textContent=(f||fmt)(v)); };
-    set('st-servers',s.servers); set('st-users',s.users,fmtK); set('st-cmds',s.commands);
-    set('s-guilds',s.servers); set('s-users',s.users,fmtK);
-    if(s.latency!=null) $('st-ping').textContent=s.latency+'ms';
-    if(s.servers) $('night-servers').textContent=fmt(s.servers);
+    const set=(id,v,f)=>{ if(v==null||!$(id)) return; first?countUp($(id),v,{format:f||fmt,delay:150}):($(id).textContent=(f||fmt)(v)); };
+    set('h-servers',s.servers); set('h-users',s.users); set('h-cmds',s.commands,n=>fmt(n)+'+');
+    if(s.servers) $('end-servers').textContent=fmt(s.servers);
     first=false;
   }
   load(); setInterval(load,30000);
+})();
+
+// ── dotted wave: rows of dots bending into a dome, slowly rippling ──
+(function(){
+  const cv=document.getElementById('wave'); if(!cv) return;
+  const ctx=cv.getContext('2d'); let W=0,H=0,dpr=1,on=true,t0=performance.now();
+  function size(){ dpr=Math.min(2,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; draw(performance.now()); }
+  function draw(now){
+    const t=(now-t0)/1000;
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    const rows=W<640?22:30, gap=W<640?7:6.5, cx=W/2;
+    for(let r=0;r<rows;r++){
+      const k=r/(rows-1);                       // 0 = top row, 1 = bottom row
+      const y0=H*.18+k*H*.78;                   // where this row sits at the centre
+      const lift=H*(.55-.25*k);                 // how far the edges drop
+      const a=(.07+.33*(1-k))*(W<640?.9:1);
+      ctx.fillStyle=`rgba(124,134,255,${a.toFixed(3)})`;
+      const step=gap*(1+k*.9);
+      for(let x=cx%step;x<W;x+=step){
+        const u=(x-cx)/(W/2);                   // -1 … 1 across the screen
+        const ripple=REDUCE?0:Math.sin(u*5+t*.9+k*3)*2.2*(1-k*.5);
+        const y=y0+lift*u*u+ripple;
+        if(y<0||y>H) continue;
+        const rad=.55+.5*(1-k)*(1-Math.abs(u)*.6);
+        ctx.beginPath(); ctx.arc(x,y,rad,0,6.283); ctx.fill();
+      }
+    }
+  }
+  let last=0;
+  function loop(now){ if(!on) return; if(now-last>40){ draw(now); last=now; } requestAnimationFrame(loop); }
+  size(); addEventListener('resize',size);
+  if(!REDUCE){
+    new IntersectionObserver(es=>{ const v=es[0].isIntersecting; if(v&&!on){ on=true; requestAnimationFrame(loop); } else if(!v) on=false; }).observe(cv);
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden) on=false; else { on=true; requestAnimationFrame(loop); } });
+    requestAnimationFrame(loop);
+  }
 })();
 
 // ── showcase tabs ──

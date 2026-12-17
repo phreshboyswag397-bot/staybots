@@ -40,8 +40,15 @@ async function pushPost({ request, env }) {
         .filter(e => e && TYPES.has(e.type)).map(e => ({ t: num(e.t), type: e.type, text: str(e.text, 200) })),
     };
   }
+  // a short history for the status page's little graphs (kept inside the same
+  // KV value, so it's still one write per push)
+  let prev = null; try { prev = await env.STATS_KV.get('stats', 'json'); } catch {}
+  const cpu = s.cpu == null || !isFinite(+s.cpu) ? null : Math.round(Math.max(0, +s.cpu) * 10) / 10;
+  const memory = s.memory == null ? null : num(s.memory);
+  const point = { t: Date.now(), lat: num(s.avgLatency), srv: num(s.totalGuilds), usr: num(s.totalUsers), up: num(s.uptime), cpu, mem: memory };
+  const history = [...(prev && Array.isArray(prev.history) ? prev.history : []), point].slice(-72);
   const clean = {
-    operational: !!s.operational, avgLatency: num(s.avgLatency),
+    operational: !!s.operational, avgLatency: num(s.avgLatency), cpu, memory, history,
     totalGuilds: num(s.totalGuilds), totalUsers: num(s.totalUsers), uptime: num(s.uptime), commands: num(s.commands) || null,
     shards: (Array.isArray(s.shards) ? s.shards : []).slice(0, 64).map(x => ({
       id: num(x.id), status: x.status === 'operational' ? 'operational' : 'degraded',
