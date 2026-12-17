@@ -13,7 +13,7 @@
   .hero{position:relative;text-align:center;max-width:1100px;margin:0 auto;padding:92px 0 0}
   .hero-title{text-wrap:balance;font-family:var(--font-display);font-weight:700;font-size:clamp(38px,6vw,64px);line-height:1.04;
     letter-spacing:-.05em;color:#fff}
-  .hero-title .soft{background:linear-gradient(100deg,#c9cfff 0%,#9ba7ff 45%,#a78bfa 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-title .soft{background:linear-gradient(100deg,#ffd9dc 0%,#ff4d5e 42%,#b30f22 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
   .hero-sub{color:var(--txt-dim);font-size:clamp(15.5px,1.5vw,18px);line-height:1.7;max-width:620px;margin:28px auto 36px;text-wrap:balance}
   .hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
   /* live numbers under the buttons */
@@ -107,7 +107,7 @@
   .dc-ch.nuked{background:rgba(242,63,66,.18);color:#fa777c}
   .dc-ch.nuked svg{color:#fa777c}
   .dc-ch.back{animation:dc-back 1.2s var(--ease)}
-  @keyframes dc-back{0%{background:rgba(159,168,255,.32);color:#fff}100%{background:transparent}}
+  @keyframes dc-back{0%{background:rgba(255,77,94,.32);color:#fff}100%{background:transparent}}
   .dc-vu{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px 0 36px;font-size:14px;color:var(--dc-mut);font-weight:500;
     overflow:hidden;transition:max-height .45s var(--ease),opacity .3s;max-height:30px}
   .dc-vu img{width:24px;height:24px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--dc-side)}
@@ -211,7 +211,7 @@
   .dc-cursor{position:absolute;left:0;top:0;z-index:8;width:22px;height:22px;pointer-events:none;opacity:0;
     transition:transform .75s cubic-bezier(.45,.05,.2,1),opacity .25s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
   .dc-cursor.on{opacity:1}
-  .dc-cursor::after{content:'';position:absolute;left:-7px;top:-7px;width:16px;height:16px;border-radius:50%;background:rgba(159,168,255,.6);transform:scale(0);opacity:0}
+  .dc-cursor::after{content:'';position:absolute;left:-7px;top:-7px;width:16px;height:16px;border-radius:50%;background:rgba(255,77,94,.6);transform:scale(0);opacity:0}
   .dc-cursor.click::after{animation:dc-click .45s ease-out}
   @keyframes dc-click{0%{transform:scale(.3);opacity:1}100%{transform:scale(2.2);opacity:0}}
 
@@ -316,7 +316,7 @@
   /* closing call to action */
   .endcta{text-align:center;padding:140px 0 10px}
   .endcta h2{font-size:clamp(32px,5vw,56px);font-weight:700;letter-spacing:-.05em;line-height:1.04;text-wrap:balance}
-  .endcta h2 .soft{background:linear-gradient(100deg,#c9cfff 0%,#9ba7ff 45%,#a78bfa 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .endcta h2 .soft{background:linear-gradient(100deg,#ffd9dc 0%,#ff4d5e 42%,#b30f22 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
   .endcta p{color:var(--txt-dim);font-size:16px;margin:20px auto 34px;max-width:480px}
 
   @media(max-width:1000px){
@@ -868,7 +868,7 @@ function typeInto(el,text,speed,done){ let i=0; el.classList.remove('ph'); el.te
       const y0=H*.18+k*H*.78;                   // where this row sits at the centre
       const lift=H*(.55-.25*k);                 // how far the edges drop
       const a=(.07+.33*(1-k))*(W<640?.9:1);
-      ctx.fillStyle=`rgba(124,134,255,${a.toFixed(3)})`;
+      ctx.fillStyle=`rgba(226,34,58,${a.toFixed(3)})`;
       const step=gap*(1+k*.9);
       for(let x=cx%step;x<W;x+=step){
         const u=(x-cx)/(W/2);                   // -1 … 1 across the screen

@@ -32,8 +32,30 @@ function typewriter(el, text, opts){
 }
 async function typeSequence(parts, opts){ for(const p of parts){ await typewriter(p.el, p.text, {speed:opts&&opts.speed, delay:p.delay||0}); } }
 
-// the background is plain CSS now (.ambient); kept so older pages can still call it
-function mountSky(){}
+// the background (.ambient): two slow clouds of red ink, thin red streaks like the
+// icon, and a few bubbles rising at their own speed
+const STREAKS=`<svg viewBox="0 0 760 520" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><filter id="sb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2a44"/><stop offset="1" stop-color="#7a0614" stop-opacity="0"/></linearGradient></defs>
+  <g stroke="url(#sg)" stroke-linecap="round" filter="url(#sb)">
+    <path d="M740 20 C620 90 560 150 470 260 S330 420 250 500" stroke-width="3"/>
+    <path d="M700 0 C640 70 600 120 520 200 S420 300 360 360" stroke-width="1.6"/>
+    <path d="M760 120 C660 160 600 220 560 300 S500 430 470 510" stroke-width="2.2"/>
+    <path d="M610 10 C560 60 500 90 430 120 S300 170 220 230" stroke-width="1.2"/>
+    <path d="M760 260 C700 280 650 320 610 380" stroke-width="1.4"/>
+    <path d="M560 160 C520 210 470 230 420 300" stroke-width="5" stroke-opacity=".5"/>
+  </g></svg>`;
+function mountSky(){
+  const sky=document.querySelector('.ambient');
+  if(!sky || sky.dataset.sky) return; sky.dataset.sky='1';
+  const R=Math.random, n=innerWidth<640?8:14;
+  let bubs='';
+  for(let i=0;i<n;i++){
+    const size=(4+R()*R()*16).toFixed(1), d=(16+R()*22).toFixed(1);
+    bubs+=`<i class="bub" style="left:${(R()*100).toFixed(1)}%;width:${size}px;height:${size}px;--d:${d}s;--w:${(-R()*d).toFixed(1)}s;--sx:${(R()*40-20).toFixed(0)}px"></i>`;
+  }
+  sky.innerHTML=`<i class="ink ink1"></i><i class="ink ink2"></i><div class="streaks">${STREAKS}</div><div class="streaks l">${STREAKS.replace(/id="(sb|sg)"/g,'id="$1l"').replace(/#(sb|sg)\)/g,'#$1l)')}</div>${bubs}`;
+}
+mountSky();
+if(!document.querySelector('.ambient')) document.addEventListener('DOMContentLoaded',mountSky,{once:true});
 
 // ── click sound on anything you can click ──
 // The sound is fetched once and played through Web Audio so it starts instantly
